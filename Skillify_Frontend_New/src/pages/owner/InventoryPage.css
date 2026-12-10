@@ -1,0 +1,193 @@
+/* InventoryPage Responsive Styles */
+.inventory-layout {
+  display: flex;
+  flex-grow: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #f8fafc;
+  font-family: 'Poppins', sans-serif;
+  flex-direction: row;
+}
+
+.inventory-sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: #2b2d3e;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.inventory-content {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 32px;
+  background: #f1f5f9;
+  position: relative;
+}
+
+/* Dashboard Grid Adjustments */
+.inventory-dashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.inventory-summary-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.inventory-product-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .inventory-layout {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  
+  .inventory-sidebar {
+    width: 100%;
+    min-width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .inventory-sidebar .sidebar-nav-container {
+    flex-direction: row !important;
+    padding: 10px !important;
+    gap: 8px !important;
+  }
+  
+  .inventory-sidebar button {
+    white-space: nowrap;
+    padding: 8px 12px !important;
+  }
+
+  .inventory-content {
+    padding: 16px;
+    overflow-y: visible; /* Let the main container handle scrolling */
+  }
+
+  .inventory-dashboard-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .inventory-summary-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .inventory-dashboard-kpis {
+    grid-template-columns: 1fr;
+  }
+  
+  .inventory-product-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) { .inventory-product-summary-inner { display: grid; grid-template-columns: 1fr; gap: 16px; } }
+@media (min-width: 601px) { .inventory-product-summary-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } }
+
+/* Mobile styling for KPI dashboard */
+@media (max-width: 768px) {
+  .inv-dash-page-title {
+    font-size: 1.4rem !important;
+  }
+  .inv-kpi-grid {
+    gap: 12px !important;
+  }
+  .inv-kpi-card {
+    padding: 16px !important;
+  }
+  .inv-kpi-label {
+    font-size: 0.75rem !important;
+  }
+  .inv-kpi-val {
+    font-size: 1.5rem !important;
+    margin-top: 4px !important;
+  }
+  .inv-kpi-icon-box {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Purchase Order Form Responsive */
+@media (max-width: 768px) {
+  .po-slide-panel {
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+  .po-form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .po-item-row {
+    grid-template-columns: 1fr 1fr auto !important;
+    grid-template-rows: auto auto !important;
+    gap: 12px !important;
+    padding: 16px 12px !important;
+  }
+  .po-item-row > div:first-child {
+    grid-column: 1 / -1; /* Make product dropdown span full width */
+  }
+}
+
+/* Split Pane Responsive (Vendor Management & Approval Tab) */
+@media (max-width: 768px) {
+  .split-pane-container {
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: calc(100vh - 200px);
+  }
+  .split-pane-left {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 40vh; /* Allow it to scroll independently if it has a list */
+    border-right: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  .split-pane-right {
+    padding: 16px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .inv-status-roller {
+    width: 100%;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .inv-status-roller::-webkit-scrollbar {
+    display: none;
+  }
+  .inv-status-roller button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .inv-filters-date-group {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+/* Hide scrollbar for the sidebar tabs on mobile */
+.inventory-sidebar::-webkit-scrollbar {
+  display: none;
+}

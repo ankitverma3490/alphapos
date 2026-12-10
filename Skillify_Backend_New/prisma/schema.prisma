@@ -1,0 +1,2351 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SystemRole {
+  SUPER_ADMIN
+  SALON_USER
+  CUSTOMER
+}
+
+enum SalonRoleCode {
+  SALON_OWNER
+  MANAGER
+  RECEPTIONIST
+  STAFF
+  INVENTORY_MANAGER
+  ACCOUNTANT
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+}
+
+enum PaymentMode {
+  CASH
+  CARD
+  UPI
+  BANK_TRANSFER
+  WALLET
+  ONLINE
+  ADVANCE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  STARTED
+  PAID
+  PARTIAL
+  UNPAID
+  REFUNDED
+  CANCELLED
+}
+
+enum DemoLeadStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ProductType {
+  RETAIL
+  CONSUMABLE
+}
+
+enum StockMovementType {
+  STOCK_IN
+  STOCK_OUT
+  ADJUSTMENT
+  POS_SALE
+  PRODUCT_RETURN
+  TRANSFER_IN
+  TRANSFER_OUT
+  CONSUMABLE_USAGE
+  PURCHASE_RECEIVED
+  RECONCILIATION
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum MembershipBenefitType {
+  DISCOUNT_PERCENT
+  DISCOUNT_AMOUNT
+  WALLET_VALUE
+}
+
+enum CustomerPackageStatus {
+  ACTIVE
+  EXPIRED
+  FULLY_USED
+  CANCELLED
+}
+
+enum OnlineOrderStatus {
+  NEW
+  ACCEPTED
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderPaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum CatalogAnalyticsEventType {
+  QR_SCAN
+  PAGE_VIEW
+  SERVICE_VIEW
+  PRODUCT_CLICK
+  BOOKING_CLICK
+  WHATSAPP_CLICK
+  OFFER_CLICK
+  SHOP_CLICK
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENT
+  CANCELLED
+}
+
+enum CampaignType {
+  WHATSAPP
+  SMS
+  EMAIL
+  SOCIAL_BANNER
+  CATALOG_BANNER
+}
+
+enum LoyaltyTransactionType {
+  EARN
+  REDEEM
+  ADJUST
+  BONUS
+  EXPIRE
+}
+
+enum CouponDiscountType {
+  PERCENT
+  FIXED
+  CAMPAIGN
+}
+
+enum PartnerCreditType {
+  PERCENT
+  FIXED
+}
+
+enum AffiliateCreditTxnType {
+  EARN
+  REDEEM_SERVICE
+  CASH_WITHDRAWAL
+  MANUAL_ADJUSTMENT
+}
+
+enum PayoutRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum FeedbackStatus {
+  NEW
+  REVIEWED
+  CONTACTED
+  RESOLVED
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  INTERESTED
+  CONVERTED
+  LOST
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  HALF_DAY
+  ABSENT
+  LEAVE
+  WORKING
+  COMPLETED_SHIFT
+}
+
+enum AttendanceVerificationMethod {
+  MANUAL
+  SELFIE_GPS
+  GPS_ONLY
+}
+
+enum AttendanceGeoStatus {
+  INSIDE
+  OUTSIDE
+  NOT_CAPTURED
+}
+
+enum CampaignTemplateTier {
+  FREE
+  PREMIUM
+}
+
+enum WhatsAppLogStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  OPEN_PLACEHOLDER
+}
+
+model User {
+  id                       String               @id @default(cuid())
+  email                    String               @unique
+  passwordHash             String
+  name                     String
+  systemRole               SystemRole
+  isActive                 Boolean              @default(true)
+  passwordSetupRequired    Boolean              @default(false)
+  isDemoAccount            Boolean              @default(false)
+  createdAt             DateTime                     @default(now())
+  updatedAt                DateTime             @updatedAt
+  memberships              UserSalon[]
+  passwordSetupTokens      PasswordSetupToken[]
+  appointmentLogs          AppointmentLog[]
+  stockMovements           StockMovement[]
+  purchaseOrdersCreated    PurchaseOrder[]      @relation("PurchaseOrderCreatedBy")
+  purchaseTransfersCreated StockTransfer[]      @relation("StockTransferCreatedBy")
+  customerProfile          Customer?
+}
+
+model Salon {
+  id                    String                       @id @default(cuid())
+  name                  String
+  slug                  String                       @unique
+  businessType          String?
+  logoUrl               String?
+  email                 String?
+  phone                 String?
+  address               String?
+  city                  String?
+  country               String?
+  timezone              String?
+  currency              String?                      @default("PKR")
+  taxRate               Decimal?                     @db.Decimal(5, 2)
+  trialStartsAt         DateTime?
+  trialEndsAt           DateTime?
+  internalNote          String?
+  status                SubscriptionStatus           @default(TRIAL)
+  featureFlags          Json?
+  createdAt             DateTime                     @default(now())
+  updatedAt             DateTime                     @updatedAt
+  users                 UserSalon[]
+  branches              Branch[]
+  services              Service[]
+  customers             Customer[]
+  serviceCategories     ServiceCategory[]
+  invoices              Invoice[]
+  payments              Payment[]
+  demoLeads             DemoLead[]
+  subscriptions         Subscription[]
+  supportTickets        SupportTicket[]
+  settings              SalonSetting[]
+  customRoles           CustomRole[]
+  appointments          Appointment[]
+  appointmentSettings   AppointmentSetting[]
+  products              Product[]
+  productCategories     ProductCategory[]
+  stockMovements        StockMovement[]
+  vendors               Vendor[]
+  purchaseOrders        PurchaseOrder[]
+  stockTransfers        StockTransfer[]
+  reconciliations       StockReconciliation[]
+  membershipPlans       MembershipPlan[]
+  customerMemberships   CustomerMembership[]
+  packages              Package[]
+  customerPackages      CustomerPackage[]
+  catalogSettings       CatalogSetting[]
+  catalogBanners        CatalogBanner[]
+  catalogOffers         CatalogOffer[]
+  catalogAnalytics      CatalogAnalyticsEvent[]
+  ecommerceSettings     EcommerceSetting[]
+  onlineOrders          OnlineOrder[]
+  campaigns             Campaign[]
+  messageTemplates      MessageTemplate[]
+  customerCoupons       CustomerCoupon[]
+  customerNotifications CustomerNotification[]
+  customerFeedback      CustomerFeedback[]
+  loyaltyRules          LoyaltyRule[]
+  loyaltyTransactions   LoyaltyTransaction[]
+  coupons               Coupon[]
+  couponRedemptions     CouponRedemption[]
+  giftCards             GiftCard[]
+  giftCardRedemptions   GiftCardRedemption[]
+  wallets               Wallet[]
+  walletTransactions    WalletTransaction[]
+  enquiries             Enquiry[]
+  expenseCategories     ExpenseCategory[]
+  expenses              Expense[]
+  attendanceRecords     AttendanceRecord[]
+  leaveRequests         LeaveRequest[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  campaignTemplates     CampaignTemplate[]
+  campaignConversions   CampaignConversion[]
+  whatsappSettings      WhatsAppSetting[]
+  whatsappAutomations   WhatsAppAutomation[]
+  whatsappLogs          WhatsAppLog[]
+  shifts                Shift[]
+  taxRates              TaxRate[]
+  feedbackTypes         FeedbackType[]
+  designations          Designation[]
+  referralRule          ReferralRule?
+  referralCodes         ReferralCode[]
+  taxSlabs              TaxSlab[]
+  pnlCategories         PnlCategory[]
+  affiliateWallets      AffiliateCreditWallet[]
+  affiliateTransactions AffiliateCreditTransaction[]
+  payoutRequests        CreditPayoutRequest[]
+}
+
+model UserSalon {
+  id                             String                    @id @default(cuid())
+  userId                         String
+  salonId                        String
+  salonRole                      SalonRoleCode
+  branchId                       String?
+  customRoleId                   String?
+  phone                          String?
+  profileNote                    String?
+  avatarUrl                      String?
+  roleTitle                      String?
+  showInCatalog                  Boolean                   @default(false)
+  attendanceEnabled              Boolean                   @default(false)
+  attendanceEnrollmentPhotoUrl   String?
+  attendanceEnrollmentCapturedAt DateTime?
+  isArchived                     Boolean                   @default(false)
+  permissions                    Json?
+  joiningDate                    DateTime?
+  designation                    String?
+  uanNumber                      String?
+  reportingToId                  String?
+  workingHours                   String?
+  shiftId                        String?
+  bankName                       String?
+  bankBranch                     String?
+  accountNumber                  String?
+  ifscCode                       String?
+  user                           User                      @relation(fields: [userId], references: [id])
+  salon                          Salon                     @relation(fields: [salonId], references: [id])
+  branch                         Branch?                   @relation(fields: [branchId], references: [id])
+  customRole                     CustomRole?               @relation(fields: [customRoleId], references: [id])
+  shift                          Shift?                    @relation(fields: [shiftId], references: [id])
+  serviceAssignments             StaffServiceAssignment[]
+  appointmentAssignments         AppointmentServiceStaff[]
+  appointmentPrimary             Appointment[]             @relation("AppointmentPrimaryStaff")
+  invoiceItems                   InvoiceItem[]
+  staffSchedules                 StaffSchedule[]
+  staffBreaks                    StaffBreak[]
+  appointmentsOwned              Appointment[]             @relation("AppointmentCreatedBy")
+  preferredByCustomers           Customer[]                @relation("CustomerPreferredStaff")
+  loyaltyTransactions            LoyaltyTransaction[]
+  giftCardsCreated               GiftCard[]                @relation("GiftCardCreatedBy")
+  enquiriesAssigned              Enquiry[]                 @relation("EnquiryAssignedTo")
+  enquiriesCreated               Enquiry[]                 @relation("EnquiryCreatedBy")
+  enquiryFollowUps               EnquiryFollowUp[]
+  expensesCreated                Expense[]                 @relation("ExpenseCreatedBy")
+  expensesApproved               Expense[]                 @relation("ExpenseApprovedBy")
+  attendanceRecords              AttendanceRecord[]        @relation("AttendanceStaff")
+  attendanceRecordedBy           AttendanceRecord[]        @relation("AttendanceRecordedBy")
+  attendanceManualEdits          AttendanceRecord[]        @relation("AttendanceManualEditedBy")
+  leaveRequests                  LeaveRequest[]            @relation("LeaveRequestedBy")
+   leaveApproved                  LeaveRequest[]            @relation("LeaveApprovedBy")
+   notifications                  Notification[]
+  auditLogs                      AuditLog[]
+  campaignTemplates              CampaignTemplate[]        @relation("CampaignTemplateCreatedBy")
+  campaignConversions            CampaignConversion[]      @relation("CampaignConversionActor")
+  whatsappAutomations            WhatsAppAutomation[]      @relation("WhatsAppAutomationUpdatedBy")
+  whatsappLogs                   WhatsAppLog[]             @relation("WhatsAppLogActor")
+  feedback                       CustomerFeedback[]
+
+  @@unique([userId, salonId])
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  monthlyPrice  Decimal        @db.Decimal(10, 2)
+  yearlyPrice   Decimal        @db.Decimal(10, 2)
+  trialDays     Int            @default(14)
+  branchLimit   Int            @default(9999)
+  userLimit     Int            @default(5)
+  customerLimit Int            @default(500)
+  invoiceLimit  Int            @default(1000)
+  storageLimit  Int?
+  isCustom      Boolean        @default(false)
+  featureFlags  Json?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id             String                @id @default(cuid())
+  salonId        String
+  planId         String
+  status         SubscriptionStatus    @default(TRIAL)
+  paymentStatus  String?               @default("PENDING")
+  manualDiscount Decimal?              @db.Decimal(10, 2)
+  notes          String?
+  startsAt       DateTime
+  endsAt         DateTime
+  reminderSentAt DateTime?
+  convertedAt    DateTime?
+  salon          Salon                 @relation(fields: [salonId], references: [id])
+  plan           Plan                  @relation(fields: [planId], references: [id])
+  history        SubscriptionHistory[]
+}
+
+model DemoLead {
+  id                  String               @id @default(cuid())
+  name                String
+  email               String
+  phone               String
+  company             String?
+  message             String?
+  status              DemoLeadStatus       @default(PENDING)
+  salonId             String?
+  approvedUserId      String?
+  reviewedAt          DateTime?
+  reviewedByName      String?
+  reviewNote          String?
+  inviteSentAt        DateTime?
+  createdAt           DateTime             @default(now())
+  salon               Salon?               @relation(fields: [salonId], references: [id])
+  passwordSetupTokens PasswordSetupToken[]
+}
+
+model PasswordSetupToken {
+  id         String    @id @default(cuid())
+  userId     String
+  demoLeadId String?
+  tokenHash  String    @unique
+  purpose    String    @default("PASSWORD_SETUP")
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id])
+  demoLead   DemoLead? @relation(fields: [demoLeadId], references: [id])
+}
+
+model Branch {
+  id                   String                @id @default(cuid())
+  salonId              String
+  name                 String
+  phone                String?
+  email                String?
+  address              String?
+  businessHours        String?
+  weeklyOff            String?
+  latitude             Decimal?              @db.Decimal(10, 7)
+  longitude            Decimal?              @db.Decimal(10, 7)
+  geofenceRadiusMeters Int?                  @default(200)
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  salon                Salon                 @relation(fields: [salonId], references: [id])
+  users                UserSalon[]
+  services             Service[]
+  invoices             Invoice[]
+  settings             SalonSetting[]
+  appointments         Appointment[]
+  products             Product[]
+  vendors              Vendor[]
+  purchaseOrders       PurchaseOrder[]
+  transfersFrom        StockTransfer[]       @relation("TransferSourceBranch")
+  transfersTo          StockTransfer[]       @relation("TransferDestinationBranch")
+  reconciliations      StockReconciliation[]
+  catalogSettings      CatalogSetting[]
+  onlineOrders         OnlineOrder[]
+  feedback             CustomerFeedback[]
+  enquiries            Enquiry[]
+   expenses             Expense[]
+   attendanceRecords    AttendanceRecord[]
+   serviceCategories    ServiceCategory[]
+   productCategories    ProductCategory[]
+   loyaltyRules         LoyaltyRule[]
+  coupons              Coupon[]
+  packages             Package[]
+  shifts               Shift[]
+  membershipPlans      MembershipPlan[]
+  giftCards            GiftCard[]
+  designations         Designation[]
+  taxRates             TaxRate[]
+  whatsAppSettings     WhatsAppSetting[]
+}
+
+model ServiceCategory {
+  id                       String                   @id @default(cuid())
+  salonId                  String
+  branchId                 String?
+  name                     String
+  parentId                 String?
+  isActive                 Boolean                  @default(true)
+  createdAt                DateTime                 @default(now())
+  salon                    Salon                    @relation(fields: [salonId], references: [id])
+  branch                   Branch?                  @relation(fields: [branchId], references: [id])
+  parent                   ServiceCategory?         @relation("CategoryTree", fields: [parentId], references: [id])
+  children                 ServiceCategory[]        @relation("CategoryTree")
+  services                 Service[]
+  referralCouponCategories ReferralCouponCategory[]
+}
+
+model Service {
+  id                     String                   @id @default(cuid())
+  salonId                String
+  branchId               String?
+  categoryId             String?
+  name                   String
+  position               Int                      @default(0)
+  gender                 String?                  @default("UNISEX")
+  price                  Decimal                  @db.Decimal(10, 2)
+  salePrice              Decimal?                 @db.Decimal(10, 2)
+  durationMin            Int
+  description            Json?
+  taxRate                Decimal?                 @db.Decimal(5, 2)
+  onlineBookingEnabled   Boolean                  @default(false)
+  commissionPct          Decimal?                 @db.Decimal(5, 2)
+  isFeatured             Boolean                  @default(false)
+  isPopular              Boolean                  @default(false)
+  isPublicVisible        Boolean                  @default(true)
+  isActive               Boolean                  @default(true)
+  hideFromCatalogue      Boolean                  @default(false)
+  nonDiscountable        Boolean                  @default(false)
+  serviceTag             String?
+  serviceRemainderDays   Int                      @default(0)
+  imageUrl               String?
+  createdAt              DateTime                 @default(now())
+  salon                  Salon                    @relation(fields: [salonId], references: [id])
+  branch                 Branch?                  @relation(fields: [branchId], references: [id])
+  category               ServiceCategory?         @relation(fields: [categoryId], references: [id])
+  staffAssignments       StaffServiceAssignment[]
+  appointmentItems       AppointmentService[]
+  membershipPlans        MembershipPlanService[]
+  packageServices        PackageService[]
+  feedback               CustomerFeedback[]
+  coupons                Coupon[]
+  enquiries              Enquiry[]
+  consumables            ServiceConsumable[]
+  taxes                  ServiceTax[]
+  referralCouponServices ReferralCouponService[]
+}
+
+model ServiceConsumable {
+  id        String  @id @default(cuid())
+  serviceId String
+  productId String
+  variation String? @db.VarChar(20)
+  reqdQty   Decimal @default(0) @db.Decimal(10, 2)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([serviceId, productId, variation])
+}
+
+model ServiceTax {
+  id        String  @id @default(cuid())
+  serviceId String
+  name      String
+  rate      Decimal @db.Decimal(5, 2)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id                  String                  @id @default(cuid())
+  salonId             String
+  branchId            String?
+  userId              String?                 @unique
+  name                String
+  phone               String
+  email               String?
+  gender              String?
+  dateOfBirth         DateTime?
+  anniversary         DateTime?
+  source              String?
+  tags                Json?
+  notes               String?
+  preferences         String?
+  preferredStaffId    String?
+  allergies           String?
+  skinNotes           String?
+  lastVisitAt         DateTime?
+  totalSpend          Decimal                 @default(0) @db.Decimal(12, 2)
+  averageSpend        Decimal                 @default(0) @db.Decimal(12, 2)
+  loyaltyPoints       Int                     @default(0)
+  createdAt           DateTime                @default(now())
+  salon               Salon                   @relation(fields: [salonId], references: [id])
+  user                User?                   @relation(fields: [userId], references: [id])
+  invoices            Invoice[]
+  appointments        Appointment[]
+  memberships         CustomerMembership[]
+  packages            CustomerPackage[]
+  preferredStaff      UserSalon?              @relation("CustomerPreferredStaff", fields: [preferredStaffId], references: [id])
+  timelineEntries     CustomerTimeline[]
+  orders              OnlineOrder[]
+  coupons             CustomerCoupon[]
+  notifications       CustomerNotification[]
+  feedback            CustomerFeedback[]
+  loyaltyTransactions LoyaltyTransaction[]
+  couponRedemptions   CouponRedemption[]
+  giftCardsIssued     GiftCard[]              @relation("GiftCardIssuedTo")
+  giftCardRedemptions GiftCardRedemption[]
+  enquiries           Enquiry[]               @relation("EnquiryConvertedCustomer")
+  campaignConversions CampaignConversion[]
+  whatsappLogs        WhatsAppLog[]
+  referralCodes       ReferralCode[]
+  referralReferees    ReferralCode[]          @relation("ReferralReferee")
+  affiliateWallets    AffiliateCreditWallet[] @relation("AffiliateWalletPartner")
+  payoutRequests      CreditPayoutRequest[]   @relation("AffiliatePayoutPartner")
+  partnerCoupons      Coupon[]                @relation("PartnerCoupons")
+  wallets             Wallet[]
+  walletTransactions  WalletTransaction[]
+
+  @@unique([salonId, phone])
+  @@index([salonId])
+  @@index([salonId, branchId])
+}
+
+model Invoice {
+  id                    String                       @id @default(cuid())
+  salonId               String
+  branchId              String?
+  customerId            String
+  appointmentId         String?
+  invoiceNumber         String                       @unique
+  status                InvoiceStatus                @default(UNPAID)
+  subtotal              Decimal                      @db.Decimal(10, 2)
+  discount              Decimal                      @db.Decimal(10, 2)
+  tax                   Decimal                      @db.Decimal(10, 2)
+  total                 Decimal                      @db.Decimal(10, 2)
+  paidAmount            Decimal                      @default(0) @db.Decimal(10, 2)
+  refundAmount          Decimal                      @default(0) @db.Decimal(10, 2)
+  balanceAmount         Decimal                      @default(0) @db.Decimal(10, 2)
+  notes                 String?
+  couponCode            String?
+  giftVoucherCode       String?
+  loyaltyPointsUsed     Int?
+  referralCode          String?
+  partnerCreditsEarned  Decimal?                     @db.Decimal(10, 2)
+  paymentLinkToken      String?                      @unique
+  paymentLinkStatus     String?
+  paymentLinkExpiresAt  DateTime?
+  createdAt             DateTime                     @default(now())
+  startedAt             DateTime?
+  completedAt           DateTime?
+  salon                 Salon                        @relation(fields: [salonId], references: [id])
+  branch                Branch?                      @relation(fields: [branchId], references: [id])
+  customer              Customer                     @relation(fields: [customerId], references: [id])
+  appointment           Appointment?                 @relation(fields: [appointmentId], references: [id])
+  items                 InvoiceItem[]
+  payments              Payment[]
+  membershipSales       CustomerMembership[]         @relation("MembershipSaleInvoice")
+  packageSales          CustomerPackage[]            @relation("PackageSaleInvoice")
+  onlineOrders          OnlineOrder[]
+  loyaltyTransactions   LoyaltyTransaction[]
+  couponRedemptions     CouponRedemption[]
+  giftCardRedemptions   GiftCardRedemption[]
+  feedback              CustomerFeedback[]
+  giftCardsSold         GiftCard[]
+  campaignConversions   CampaignConversion[]
+  affiliateTransactions AffiliateCreditTransaction[]
+
+  @@index([salonId, status])
+  @@index([salonId, customerId])
+  @@index([salonId, createdAt])
+}
+
+model InvoiceItem {
+  id                   String          @id @default(cuid())
+  invoiceId            String
+  serviceId            String?
+  productId            String?
+  membershipPlanId     String?
+  packageId            String?
+  staffUserSalonId     String?
+  serviceName          String
+  staffName            String?
+  variationName        String?
+  qty                  Int
+  unitPrice            Decimal         @db.Decimal(10, 2)
+  taxPct               Decimal         @db.Decimal(5, 2)
+  lineTotal            Decimal         @db.Decimal(10, 2)
+  itemType             String          @default("SERVICE")
+  appliedBenefitType   String?
+  appliedBenefitValue  Decimal?        @db.Decimal(10, 2)
+  packageSessionsUsed  Int?            @default(0)
+  membershipWalletUsed Decimal?        @db.Decimal(10, 2)
+  commissionAmount     Decimal?        @db.Decimal(10, 2)
+  complimentaryRemark  String?
+  consumableData       Json?
+  invoice              Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product              Product?        @relation(fields: [productId], references: [id])
+  membershipPlan       MembershipPlan? @relation(fields: [membershipPlanId], references: [id])
+  package              Package?        @relation(fields: [packageId], references: [id])
+  staffUserSalon       UserSalon?      @relation(fields: [staffUserSalonId], references: [id])
+}
+
+model Payment {
+  id           String      @id @default(cuid())
+  salonId      String
+  invoiceId    String
+  amount       Decimal     @db.Decimal(10, 2)
+  mode         PaymentMode
+  note         String?
+  type         String      @default("PAYMENT")
+  onlineStatus String?
+  gatewayName  String?
+  gatewayRef   String?
+  createdAt    DateTime    @default(now())
+  salon        Salon       @relation(fields: [salonId], references: [id])
+  invoice      Invoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([salonId, invoiceId])
+}
+
+model StaffServiceAssignment {
+  id          String    @id @default(cuid())
+  userSalonId String
+  serviceId   String
+  createdAt   DateTime  @default(now())
+  userSalon   UserSalon @relation(fields: [userSalonId], references: [id])
+  service     Service   @relation(fields: [serviceId], references: [id])
+
+  @@unique([userSalonId, serviceId])
+}
+
+model Appointment {
+  id                     String               @id @default(cuid())
+  salonId                String
+  branchId               String
+  customerId             String
+  primaryStaffUserId     String?
+  createdByMembershipId  String?
+  title                  String?
+  bookingChannel         String               @default("MANUAL")
+  status                 AppointmentStatus    @default(PENDING)
+  startAt                DateTime
+  endAt                  DateTime
+  notes                  String?
+  customerPreferences    String?
+  isWalkIn               Boolean              @default(false)
+  approvalStatus         String?              @default("APPROVED")
+  advancePaymentRequired Boolean              @default(false)
+  advancePaidAmount      Decimal?             @db.Decimal(10, 2)
+  selfCancelToken        String?              @unique
+  selfRescheduleToken    String?              @unique
+  roomResourceNote       String?
+  convertedInvoiceId     String?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  actualStartedAt        DateTime?
+  actualCompletedAt      DateTime?
+  salon                  Salon                @relation(fields: [salonId], references: [id])
+  branch                 Branch               @relation(fields: [branchId], references: [id])
+  customer               Customer             @relation(fields: [customerId], references: [id])
+  primaryStaff           UserSalon?           @relation("AppointmentPrimaryStaff", fields: [primaryStaffUserId], references: [id])
+  createdByMembership    UserSalon?           @relation("AppointmentCreatedBy", fields: [createdByMembershipId], references: [id])
+  invoice                Invoice[]
+  items                  AppointmentService[]
+  logs                   AppointmentLog[]
+  feedback               CustomerFeedback[]
+  convertedFromEnquiries Enquiry[]
+
+  @@index([salonId, branchId, startAt])
+  @@index([salonId, customerId, startAt])
+}
+
+model AppointmentService {
+  id            String                    @id @default(cuid())
+  appointmentId String
+  serviceId     String
+  startAt       DateTime
+  endAt         DateTime
+  notes         String?
+  appointment   Appointment               @relation(fields: [appointmentId], references: [id])
+  service       Service                   @relation(fields: [serviceId], references: [id])
+  assignedStaff AppointmentServiceStaff[]
+}
+
+model AppointmentServiceStaff {
+  id                   String             @id @default(cuid())
+  appointmentServiceId String
+  userSalonId          String
+  appointmentService   AppointmentService @relation(fields: [appointmentServiceId], references: [id])
+  userSalon            UserSalon          @relation(fields: [userSalonId], references: [id])
+
+  @@unique([appointmentServiceId, userSalonId])
+}
+
+model AppointmentLog {
+  id            String             @id @default(cuid())
+  appointmentId String
+  actorUserId   String?
+  action        String
+  fromStatus    AppointmentStatus?
+  toStatus      AppointmentStatus?
+  details       String?
+  createdAt     DateTime           @default(now())
+  appointment   Appointment        @relation(fields: [appointmentId], references: [id])
+  actorUser     User?              @relation(fields: [actorUserId], references: [id])
+}
+
+model AppointmentSetting {
+  id                     String   @id @default(cuid())
+  salonId                String
+  branchId               String?
+  autoConfirm            Boolean  @default(true)
+  advancePaymentRequired Boolean  @default(false)
+  onlineBookingEnabled   Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  salon                  Salon    @relation(fields: [salonId], references: [id])
+
+  @@unique([salonId, branchId])
+}
+
+model StaffSchedule {
+  id          String    @id @default(cuid())
+  salonId     String
+  branchId    String?
+  userSalonId String
+  weekday     Int
+  startTime   String
+  endTime     String
+  isOffDay    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  userSalon   UserSalon @relation(fields: [userSalonId], references: [id])
+
+  @@unique([userSalonId, weekday])
+}
+
+model StaffBreak {
+  id          String    @id @default(cuid())
+  userSalonId String
+  weekday     Int
+  startTime   String
+  endTime     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  userSalon   UserSalon @relation(fields: [userSalonId], references: [id])
+}
+
+model ProductCategory {
+  id              String    @id @default(cuid())
+  salonId         String
+  branchId        String?
+  name            String
+  description     String?
+  imageUrl        String?
+  sortOrder       Int       @default(0)
+  isPublicVisible Boolean   @default(true)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+  salon           Salon     @relation(fields: [salonId], references: [id])
+  branch          Branch?   @relation(fields: [branchId], references: [id])
+  products        Product[]
+}
+
+model Product {
+  id                  String                    @id @default(cuid())
+  salonId             String
+  branchId            String?
+  categoryId          String?
+  name                String
+  imageUrl            String?
+  displayImages       Json?
+  sku                 String?
+  barcode             String?
+  productType         ProductType               @default(RETAIL)
+  costPrice           Decimal                   @db.Decimal(10, 2)
+  sellingPrice        Decimal                   @db.Decimal(10, 2)
+  salePrice           Decimal?                  @db.Decimal(10, 2)
+  currentStock        Decimal                   @default(0) @db.Decimal(12, 2)
+  minStock            Decimal                   @default(0) @db.Decimal(12, 2)
+  onFloor             Decimal                   @default(0) @db.Decimal(12, 2)
+  netWeight           Decimal?                  @db.Decimal(12, 2)
+  expiryDate          DateTime?
+  allowNegativeStock  Boolean                   @default(false)
+  isOnlineVisible     Boolean                   @default(true)
+  isActive            Boolean                   @default(true)
+  featured            Boolean                   @default(false)
+  favourite           Boolean                   @default(false)
+  targetGroup         String                    @default("BOTH")
+  hideFromCatalogue   Boolean                   @default(false)
+  nonDiscountable     Boolean                   @default(false)
+  description         String?
+  videoLink           String?
+  benefits            String?
+  ingredients         String?
+  usageInstructions   String?
+  variations          Json?
+  weight              Decimal?                  @db.Decimal(10, 2)
+  length              Decimal?                  @db.Decimal(10, 2)
+  width               Decimal?                  @db.Decimal(10, 2)
+  height              Decimal?                  @db.Decimal(10, 2)
+  unit                String?                   @db.VarChar(20)
+  secondaryUnit       String?                   @db.VarChar(20)
+  unitConversion      Decimal?                  @db.Decimal(10, 4)
+  discountType        String?                   @default("NONE") @db.VarChar(20)
+  discountValue       Decimal?                  @db.Decimal(10, 2)
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  salon               Salon                     @relation(fields: [salonId], references: [id])
+  branch              Branch?                   @relation(fields: [branchId], references: [id])
+  category            ProductCategory?          @relation(fields: [categoryId], references: [id])
+  stockMovements      StockMovement[]
+  invoiceItems        InvoiceItem[]
+  purchaseItems       PurchaseOrderItem[]
+  transferItems       StockTransferItem[]
+  reconciliationItems StockReconciliationItem[]
+  orderItems          OnlineOrderItem[]
+  coupons             Coupon[]
+  vendorItems         VendorItem[]
+  serviceConsumables  ServiceConsumable[]
+
+  @@unique([salonId, sku])
+}
+
+model StockMovement {
+  id              String            @id @default(cuid())
+  salonId         String
+  branchId        String?
+  productId       String
+  createdByUserId String?
+  movementType    StockMovementType
+  quantity        Decimal           @db.Decimal(12, 2)
+  stockBefore     Decimal           @db.Decimal(12, 2)
+  stockAfter      Decimal           @db.Decimal(12, 2)
+  referenceType   String?
+  referenceId     String?
+  note            String?
+  createdAt       DateTime          @default(now())
+  salon           Salon             @relation(fields: [salonId], references: [id])
+  product         Product           @relation(fields: [productId], references: [id])
+  createdByUser   User?             @relation(fields: [createdByUserId], references: [id])
+
+  @@index([salonId, productId])
+}
+
+model Vendor {
+  id              String          @id @default(cuid())
+  salonId         String
+  branchId        String?
+  name            String
+  firmName        String?
+  phone           String?
+  alternateMobile String?
+  email           String?
+  gstNumber       String?
+  address         String?
+  area            String?
+  landmark        String?
+  city            String?
+  pincode         String?
+  notes           String?
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  salon           Salon           @relation(fields: [salonId], references: [id])
+  branch          Branch?         @relation(fields: [branchId], references: [id])
+  purchaseOrders  PurchaseOrder[]
+  expenses        Expense[]
+  vendorItems     VendorItem[]
+}
+
+model VendorItem {
+  id        String   @id @default(cuid())
+  vendorId  String
+  productId String
+  price     Decimal  @db.Decimal(10, 2)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vendor    Vendor   @relation(fields: [vendorId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([vendorId, productId])
+}
+
+model PurchaseOrder {
+  id              String              @id @default(cuid())
+  salonId         String
+  branchId        String
+  vendorId        String
+  createdByUserId String?
+  orderNumber     String              @unique
+  transactionId   String?
+  vendorInvoiceId String?
+  status          PurchaseOrderStatus @default(DRAFT)
+  notes           String?
+  orderedAt       DateTime            @default(now())
+  receivedAt      DateTime?
+  totalCost       Decimal             @default(0) @db.Decimal(12, 2)
+  salon           Salon               @relation(fields: [salonId], references: [id])
+  branch          Branch              @relation(fields: [branchId], references: [id])
+  vendor          Vendor              @relation(fields: [vendorId], references: [id])
+  createdByUser   User?               @relation("PurchaseOrderCreatedBy", fields: [createdByUserId], references: [id])
+  items           PurchaseOrderItem[]
+}
+
+model PurchaseOrderItem {
+  id               String        @id @default(cuid())
+  purchaseOrderId  String
+  productId        String
+  quantityOrdered  Decimal       @db.Decimal(12, 2)
+  quantityReceived Decimal       @default(0) @db.Decimal(12, 2)
+  unitCost         Decimal       @db.Decimal(10, 2)
+  expiryDate       DateTime?
+  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  product          Product       @relation(fields: [productId], references: [id])
+}
+
+model StockTransfer {
+  id              String              @id @default(cuid())
+  salonId         String
+  fromBranchId    String
+  toBranchId      String
+  createdByUserId String?
+  note            String?
+  status          String              @default("COMPLETED")
+  createdAt       DateTime            @default(now())
+  salon           Salon               @relation(fields: [salonId], references: [id])
+  fromBranch      Branch              @relation("TransferSourceBranch", fields: [fromBranchId], references: [id])
+  toBranch        Branch              @relation("TransferDestinationBranch", fields: [toBranchId], references: [id])
+  createdByUser   User?               @relation("StockTransferCreatedBy", fields: [createdByUserId], references: [id])
+  items           StockTransferItem[]
+}
+
+model StockTransferItem {
+  id         String        @id @default(cuid())
+  transferId String
+  productId  String
+  quantity   Decimal       @db.Decimal(12, 2)
+  transfer   StockTransfer @relation(fields: [transferId], references: [id])
+  product    Product       @relation(fields: [productId], references: [id])
+}
+
+model StockReconciliation {
+  id        String                    @id @default(cuid())
+  salonId   String
+  branchId  String
+  note      String?
+  createdAt DateTime                  @default(now())
+  salon     Salon                     @relation(fields: [salonId], references: [id])
+  branch    Branch                    @relation(fields: [branchId], references: [id])
+  items     StockReconciliationItem[]
+}
+
+model StockReconciliationItem {
+  id               String              @id @default(cuid())
+  reconciliationId String
+  productId        String
+  systemStock      Decimal             @db.Decimal(12, 2)
+  physicalStock    Decimal             @db.Decimal(12, 2)
+  variance         Decimal             @db.Decimal(12, 2)
+  reconciliation   StockReconciliation @relation(fields: [reconciliationId], references: [id])
+  product          Product             @relation(fields: [productId], references: [id])
+}
+
+model MembershipPlan {
+  id                  String                  @id @default(cuid())
+  salonId             String
+  branchId            String?
+  name                String
+  price               Decimal                 @db.Decimal(10, 2)
+  validityDays        Int
+  benefitType         MembershipBenefitType
+  discountValue       Decimal?                @db.Decimal(10, 2)
+  walletValue         Decimal?                @db.Decimal(10, 2)
+  serviceSpecificOnly Boolean                 @default(false)
+  isPublicVisible     Boolean                 @default(true)
+  isActive            Boolean                 @default(true)
+  renewalReminder     Int                     @default(15)
+  sharable            Boolean                 @default(false)
+  maxShareCount       Int?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  salon               Salon                   @relation(fields: [salonId], references: [id])
+  branch              Branch?                 @relation(fields: [branchId], references: [id])
+  services            MembershipPlanService[]
+  customers           CustomerMembership[]
+  invoiceItems        InvoiceItem[]
+
+  @@index([salonId])
+  @@index([branchId])
+}
+
+model MembershipPlanService {
+  id               String         @id @default(cuid())
+  membershipPlanId String
+  serviceId        String
+  membershipPlan   MembershipPlan @relation(fields: [membershipPlanId], references: [id])
+  service          Service        @relation(fields: [serviceId], references: [id])
+
+  @@unique([membershipPlanId, serviceId])
+}
+
+model CustomerMembership {
+  id                   String            @id @default(cuid())
+  salonId              String
+  customerId           String
+  membershipPlanId     String
+  soldInvoiceId        String?
+  status               String            @default("ACTIVE")
+  startsAt             DateTime          @default(now())
+  endsAt               DateTime
+  remainingWalletValue Decimal?          @db.Decimal(10, 2)
+  remarks              String?           @db.Text
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  salon                Salon             @relation(fields: [salonId], references: [id])
+  customer             Customer          @relation(fields: [customerId], references: [id])
+  membershipPlan       MembershipPlan    @relation(fields: [membershipPlanId], references: [id])
+  soldInvoice          Invoice?          @relation("MembershipSaleInvoice", fields: [soldInvoiceId], references: [id])
+  usageLogs            MembershipUsage[]
+}
+
+model MembershipUsage {
+  id                   String             @id @default(cuid())
+  customerMembershipId String
+  invoiceId            String?
+  appointmentId        String?
+  amountUsed           Decimal?           @db.Decimal(10, 2)
+  serviceId            String?
+  note                 String?
+  createdAt            DateTime           @default(now())
+  customerMembership   CustomerMembership @relation(fields: [customerMembershipId], references: [id])
+}
+
+model Package {
+  id              String            @id @default(cuid())
+  salonId         String
+  branchId        String?
+  name            String
+  price           Decimal           @db.Decimal(10, 2)
+  totalSessions   Int
+  validityDays    Int
+  isPublicVisible Boolean           @default(true)
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  salon           Salon             @relation(fields: [salonId], references: [id])
+  branch          Branch?           @relation(fields: [branchId], references: [id])
+  services        PackageService[]
+  customers       CustomerPackage[]
+  invoiceItems    InvoiceItem[]
+}
+
+model PackageService {
+  id        String  @id @default(cuid())
+  packageId String
+  serviceId String
+  sessions  Int     @default(1)
+  package   Package @relation(fields: [packageId], references: [id])
+  service   Service @relation(fields: [serviceId], references: [id])
+
+  @@unique([packageId, serviceId])
+}
+
+model CustomerPackage {
+  id                String                @id @default(cuid())
+  salonId           String
+  customerId        String
+  packageId         String
+  soldInvoiceId     String?
+  status            CustomerPackageStatus @default(ACTIVE)
+  startsAt          DateTime              @default(now())
+  endsAt            DateTime
+  remainingSessions Int
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  salon             Salon                 @relation(fields: [salonId], references: [id])
+  customer          Customer              @relation(fields: [customerId], references: [id])
+  package           Package               @relation(fields: [packageId], references: [id])
+  soldInvoice       Invoice?              @relation("PackageSaleInvoice", fields: [soldInvoiceId], references: [id])
+  usageLogs         PackageUsage[]
+}
+
+model PackageUsage {
+  id                String          @id @default(cuid())
+  customerPackageId String
+  invoiceId         String?
+  appointmentId     String?
+  serviceId         String?
+  sessionsUsed      Int             @default(1)
+  note              String?
+  createdAt         DateTime        @default(now())
+  customerPackage   CustomerPackage @relation(fields: [customerPackageId], references: [id])
+}
+
+model CustomerTimeline {
+  id          String   @id @default(cuid())
+  customerId  String
+  eventType   String
+  title       String
+  details     String?
+  referenceId String?
+  createdAt   DateTime @default(now())
+  customer    Customer @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+}
+
+model CatalogSetting {
+  id                    String   @id @default(cuid())
+  salonId               String
+  branchId              String?
+  catalogEnabled        Boolean  @default(true)
+  customSlug            String?
+  logoUrl               String?
+  bannerUrl             String?
+  showServices          Boolean  @default(true)
+  showPackages          Boolean  @default(true)
+  showMemberships       Boolean  @default(true)
+  showProducts          Boolean  @default(true)
+  showStaffPortfolio    Boolean  @default(true)
+  whatsappNumber        String?
+  googleReviewLink      String?
+  socialLinks           Json?
+  branchDisplaySettings Json?
+  beforeAfterGallery    Json?
+  themeColor            String?
+  allowSuspendedCatalog Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  salon                 Salon    @relation(fields: [salonId], references: [id])
+  branch                Branch?  @relation(fields: [branchId], references: [id])
+
+  @@unique([salonId, branchId])
+}
+
+model CatalogBanner {
+  id        String   @id @default(cuid())
+  salonId   String
+  title     String
+  subtitle  String?
+  imageUrl  String?
+  linkUrl   String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  salon     Salon    @relation(fields: [salonId], references: [id])
+}
+
+model CatalogOffer {
+  id          String    @id @default(cuid())
+  salonId     String
+  title       String
+  description String?
+  imageUrl    String?
+  ctaLabel    String?
+  ctaUrl      String?
+  branchId    String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  salon       Salon     @relation(fields: [salonId], references: [id])
+}
+
+model CatalogAnalyticsEvent {
+  id        String                    @id @default(cuid())
+  salonId   String
+  branchId  String?
+  eventType CatalogAnalyticsEventType
+  slug      String
+  serviceId String?
+  productId String?
+  offerId   String?
+  metadata  Json?
+  createdAt DateTime                  @default(now())
+  salon     Salon                     @relation(fields: [salonId], references: [id])
+}
+
+model EcommerceSetting {
+  id                 String   @id @default(cuid())
+  salonId            String
+  storeEnabled       Boolean  @default(false)
+  allowCod           Boolean  @default(true)
+  allowPayAtSalon    Boolean  @default(true)
+  allowOnlinePayment Boolean  @default(false)
+  pickupEnabled      Boolean  @default(true)
+  deliveryEnabled    Boolean  @default(false)
+  deliveryNote       String?
+  supportPhone       String?
+  termsText          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  salon              Salon    @relation(fields: [salonId], references: [id])
+
+  @@unique([salonId])
+}
+
+model OnlineOrder {
+  id                  String                 @id @default(cuid())
+  salonId             String
+  customerId          String?
+  branchId            String?
+  orderNumber         String                 @unique
+  status              OnlineOrderStatus      @default(NEW)
+  paymentStatus       OrderPaymentStatus     @default(PENDING)
+  fulfillmentMethod   String                 @default("PICKUP")
+  source              String                 @default("PUBLIC_STORE")
+  customerName        String
+  customerPhone       String
+  customerEmail       String?
+  note                String?
+  subtotal            Decimal                @db.Decimal(10, 2)
+  discount            Decimal                @default(0) @db.Decimal(10, 2)
+  tax                 Decimal                @default(0) @db.Decimal(10, 2)
+  total               Decimal                @db.Decimal(10, 2)
+  paidAmount          Decimal                @default(0) @db.Decimal(10, 2)
+  couponCode          String?
+  giftCardCode        String?
+  invoiceId           String?
+  stockDeductedAt     DateTime?
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  salon               Salon                  @relation(fields: [salonId], references: [id])
+  customer            Customer?              @relation(fields: [customerId], references: [id])
+  branch              Branch?                @relation(fields: [branchId], references: [id])
+  invoice             Invoice?               @relation(fields: [invoiceId], references: [id])
+  items               OnlineOrderItem[]
+  logs                OnlineOrderStatusLog[]
+  couponRedemptions   CouponRedemption[]
+  giftCardRedemptions GiftCardRedemption[]
+  campaignConversions CampaignConversion[]
+  loyaltyTransactions LoyaltyTransaction[]
+}
+
+model OnlineOrderItem {
+  id          String      @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  qty         Int
+  unitPrice   Decimal     @db.Decimal(10, 2)
+  lineTotal   Decimal     @db.Decimal(10, 2)
+  order       OnlineOrder @relation(fields: [orderId], references: [id])
+  product     Product     @relation(fields: [productId], references: [id])
+}
+
+model OnlineOrderStatusLog {
+  id         String             @id @default(cuid())
+  orderId    String
+  actorName  String?
+  fromStatus OnlineOrderStatus?
+  toStatus   OnlineOrderStatus
+  note       String?
+  createdAt  DateTime           @default(now())
+  order      OnlineOrder        @relation(fields: [orderId], references: [id])
+}
+
+model Campaign {
+  id             String               @id @default(cuid())
+  salonId        String
+  name           String
+  type           CampaignType
+  status         CampaignStatus       @default(DRAFT)
+  audienceFilter String
+  audienceMeta   Json?
+  message        String?
+  bannerUrl      String?
+  templateId     String?
+  linkedCouponId String?
+  linkedBannerId String?
+  scheduledFor   DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  salon          Salon                @relation(fields: [salonId], references: [id])
+  logs           CampaignLog[]
+  conversions    CampaignConversion[]
+  template       CampaignTemplate?    @relation(fields: [templateId], references: [id])
+  linkedCoupon   Coupon?              @relation("CampaignLinkedCoupon", fields: [linkedCouponId], references: [id])
+  giftCards      GiftCard[]           @relation("CampaignLinkedGiftCard")
+  whatsappLogs   WhatsAppLog[]
+}
+
+model CampaignLog {
+  id         String   @id @default(cuid())
+  campaignId String
+  eventType  String
+  details    String?
+  createdAt  DateTime @default(now())
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+}
+
+model MessageTemplate {
+  id        String   @id @default(cuid())
+  salonId   String
+  type      String
+  title     String
+  content   String
+  variables Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  salon     Salon    @relation(fields: [salonId], references: [id])
+
+  @@unique([salonId, type])
+}
+
+model CustomerCoupon {
+  id            String    @id @default(cuid())
+  salonId       String
+  customerId    String
+  code          String
+  title         String
+  description   String?
+  discountType  String?
+  discountValue Decimal?  @db.Decimal(10, 2)
+  expiresAt     DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  salon         Salon     @relation(fields: [salonId], references: [id])
+  customer      Customer  @relation(fields: [customerId], references: [id])
+  couponId      String?
+  coupon        Coupon?   @relation(fields: [couponId], references: [id])
+}
+
+model Wallet {
+  id              String              @id @default(cuid())
+  salonId         String
+  customerId      String
+  balance         Decimal             @default(0) @db.Decimal(12, 2)
+  totalDeposited  Decimal             @default(0) @db.Decimal(12, 2)
+  totalUsed       Decimal             @default(0) @db.Decimal(12, 2)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  salon           Salon               @relation(fields: [salonId], references: [id])
+  customer        Customer            @relation(fields: [customerId], references: [id])
+  transactions    WalletTransaction[]
+  @@unique([salonId, customerId])
+}
+
+model WalletTransaction {
+  id           String   @id @default(cuid())
+  salonId      String
+  walletId     String
+  customerId   String
+  type         String
+  amount       Decimal  @db.Decimal(12, 2)
+  balanceAfter Decimal  @db.Decimal(12, 2)
+  referenceId  String?
+  note         String?
+  createdByUserId String?
+  createdAt    DateTime @default(now())
+  salon        Salon    @relation(fields: [salonId], references: [id])
+  wallet       Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  customer     Customer @relation(fields: [customerId], references: [id])
+}
+
+model CustomerNotification {
+  id         String   @id @default(cuid())
+  salonId    String
+  customerId String
+  title      String
+  message    String
+  linkUrl    String?
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  salon      Salon    @relation(fields: [salonId], references: [id])
+  customer   Customer @relation(fields: [customerId], references: [id])
+}
+
+model CustomerFeedback {
+  id                      String         @id @default(cuid())
+  salonId                 String
+  customerId              String
+  appointmentId           String?
+  invoiceId               String?
+  branchId                String?
+  serviceId               String?
+  staffUserSalonId        String?
+  rating                  Int
+  message                 String?
+  status                  FeedbackStatus @default(NEW)
+  complaintFollowUpStatus String?
+  internalNotes           String?
+  requestSource           String?
+  createdAt               DateTime       @default(now())
+  salon                   Salon          @relation(fields: [salonId], references: [id])
+  customer                Customer       @relation(fields: [customerId], references: [id])
+  appointment             Appointment?   @relation(fields: [appointmentId], references: [id])
+  invoice                 Invoice?       @relation(fields: [invoiceId], references: [id])
+  branch                  Branch?        @relation(fields: [branchId], references: [id])
+  service                 Service?       @relation(fields: [serviceId], references: [id])
+  staffUserSalon          UserSalon?     @relation(fields: [staffUserSalonId], references: [id])
+}
+
+model SupportTicket {
+  id                String                 @id @default(cuid())
+  salonId           String?
+  title             String
+  category          String?
+  priority          String                 @default("MEDIUM")
+  status            String                 @default("OPEN")
+  description       String?
+  internalNote      String?
+  assignedAgentName String?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  salon             Salon?                 @relation(fields: [salonId], references: [id])
+  messages          SupportTicketMessage[]
+  events            SupportTicketEvent[]
+}
+
+model SupportTicketMessage {
+  id            String        @id @default(cuid())
+  ticketId      String
+  authorType    String
+  authorName    String
+  message       String
+  attachmentUrl String?
+  createdAt     DateTime      @default(now())
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id])
+}
+
+model SalonSetting {
+  id                     String   @id @default(cuid())
+  salonId                String
+  branchId               String?
+  invoicePrefix          String?  @default("INV")
+  invoiceFooter          String?
+  taxLabel               String?  @default("Tax")
+  paymentModes           Json?
+  whatsappNumber         String?
+  bookingNotes           String?
+  cancellationPolicy     String?
+  paymentGatewaySettings Json?
+  advancedSettings       Json?
+  smsSettings            Json?
+  allowNegativeStock     Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  salon                  Salon    @relation(fields: [salonId], references: [id])
+  branch                 Branch?  @relation(fields: [branchId], references: [id])
+
+  @@unique([salonId, branchId])
+}
+
+model GlobalSetting {
+  id                   String   @id @default(cuid())
+  systemName           String   @default("Skillify Clone SaaS")
+  globalLogo           String?
+  maintenanceMode      Boolean  @default(false)
+  taxLabel             String   @default("Tax")
+  defaultCurrency      String   @default("PKR")
+  defaultCountry       String?
+  defaultCity          String?
+  defaultTimezone      String?
+  currencyOptions      Json?
+  notificationDefaults Json?
+  whatsappNumber       String?
+  smsProviderName      String?
+  emailProviderName    String?
+  whatsappProviderName String?
+  contactEmail         String?
+  supportEmail         String?
+  notificationEmail    String?
+  termsUrl             String?
+  termsContent         String?
+  privacyUrl           String?
+  privacyContent       String?
+  demoBookingUrl       String?
+  blogTitle            String?
+  blogIntro            String?
+  backupPolicyNote     String?
+  invoicePrefix        String   @default("INV")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model CustomRole {
+  id             String      @id @default(cuid())
+  salonId        String
+  name           String
+  description    String?
+  permissions    Json?
+  isSystemPreset Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  salon          Salon       @relation(fields: [salonId], references: [id])
+  users          UserSalon[]
+
+  @@unique([salonId, name])
+}
+
+model SubscriptionHistory {
+  id                String       @id @default(cuid())
+  subscriptionId    String
+  action            String
+  createdBy         String?
+  fromStatus        String?
+  toStatus          String?
+  fromPaymentStatus String?
+  toPaymentStatus   String?
+  notes             String?
+  createdAt         DateTime     @default(now())
+  subscription      Subscription @relation(fields: [subscriptionId], references: [id])
+}
+
+model SupportTicketEvent {
+  id         String        @id @default(cuid())
+  ticketId   String
+  eventType  String
+  actorName  String
+  details    String?
+  fromStatus String?
+  toStatus   String?
+  createdAt  DateTime      @default(now())
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id])
+}
+
+model LoyaltyRule {
+  id                String   @id @default(cuid())
+  salonId           String
+  branchId          String?
+  name              String
+  pointsPerCurrency Decimal  @default(1) @db.Decimal(10, 2)
+  serviceMultiplier Decimal? @db.Decimal(10, 2)
+  productMultiplier Decimal? @db.Decimal(10, 2)
+  bonusRate         Decimal? @db.Decimal(10, 2)
+  minRedeemPoints   Int      @default(100)
+  maxRedeemPercent  Decimal? @db.Decimal(5, 2)
+  expiryDays        Int?
+  birthdayPoints    Int?
+  referralPoints    Int?
+  isActive          Boolean  @default(true)
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  salon             Salon    @relation(fields: [salonId], references: [id])
+  branch            Branch?  @relation(fields: [branchId], references: [id])
+}
+
+model LoyaltyTransaction {
+  id                    String                 @id @default(cuid())
+  salonId               String
+  branchId              String?
+  customerId            String
+  invoiceId             String?
+  orderId               String?
+  createdByMembershipId String?
+  type                  LoyaltyTransactionType
+  points                Int
+  balanceAfter          Int
+  expiresAt             DateTime?
+  note                  String?
+  metadata              Json?
+  createdAt             DateTime               @default(now())
+  salon                 Salon                  @relation(fields: [salonId], references: [id])
+  customer              Customer               @relation(fields: [customerId], references: [id])
+  invoice               Invoice?               @relation(fields: [invoiceId], references: [id])
+  order                 OnlineOrder?           @relation(fields: [orderId], references: [id])
+  createdByMembership   UserSalon?             @relation(fields: [createdByMembershipId], references: [id])
+
+  @@index([salonId, customerId])
+}
+
+model Coupon {
+  id                 String                   @id @default(cuid())
+  salonId            String
+  branchId           String?
+  serviceId          String?
+  productId          String?
+  code               String
+  title              String
+  description        String?
+  discountType       CouponDiscountType
+  discountValue      Decimal                  @db.Decimal(10, 2)
+  minBillAmount      Decimal?                 @db.Decimal(10, 2)
+  usageLimit         Int?
+  usageCount         Int                      @default(0)
+  customerUsageLimit Int?
+  startsAt           DateTime?
+  endsAt             DateTime?
+  isReferral         Boolean                  @default(false)
+  isInfluencer       Boolean                  @default(false)
+  isBirthday         Boolean                  @default(false)
+  isFestival         Boolean                  @default(false)
+  isArchived         Boolean                  @default(false)
+  notes              String?
+  partnerCreditType  PartnerCreditType?
+  partnerCreditValue Decimal?                 @db.Decimal(10, 2)
+  partnerCustomerId  String?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  salon              Salon                    @relation(fields: [salonId], references: [id])
+  branch             Branch?                  @relation(fields: [branchId], references: [id])
+  service            Service?                 @relation(fields: [serviceId], references: [id])
+  product            Product?                 @relation(fields: [productId], references: [id])
+  partnerCustomer    Customer?                @relation("PartnerCoupons", fields: [partnerCustomerId], references: [id])
+  assignedCoupons    CustomerCoupon[]
+  redemptions        CouponRedemption[]
+  campaigns          Campaign[]               @relation("CampaignLinkedCoupon")
+  eligibleCategories ReferralCouponCategory[]
+  eligibleServices   ReferralCouponService[]
+
+  @@unique([salonId, code])
+}
+
+model CouponRedemption {
+  id                   String       @id @default(cuid())
+  salonId              String
+  couponId             String
+  customerId           String?
+  invoiceId            String?
+  orderId              String?
+  amountSaved          Decimal      @db.Decimal(10, 2)
+  partnerCreditsEarned Decimal?     @db.Decimal(10, 2)
+  createdAt            DateTime     @default(now())
+  salon                Salon        @relation(fields: [salonId], references: [id])
+  coupon               Coupon       @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  customer             Customer?    @relation(fields: [customerId], references: [id])
+  invoice              Invoice?     @relation(fields: [invoiceId], references: [id])
+  order                OnlineOrder? @relation(fields: [orderId], references: [id])
+
+  @@index([salonId, couponId])
+}
+
+model GiftCard {
+  id                    String               @id @default(cuid())
+  salonId               String
+  branchId              String?
+  issuedToCustomerId    String?
+  soldInvoiceId         String?
+  createdByMembershipId String?
+  linkedCampaignId      String?
+  code                  String
+  title                 String
+  originalAmount        Decimal              @db.Decimal(10, 2)
+  balanceAmount         Decimal              @db.Decimal(10, 2)
+  expiresAt             DateTime?
+  isActive              Boolean              @default(true)
+  note                  String?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  salon                 Salon                @relation(fields: [salonId], references: [id])
+  branch                Branch?              @relation(fields: [branchId], references: [id])
+  issuedToCustomer      Customer?            @relation("GiftCardIssuedTo", fields: [issuedToCustomerId], references: [id])
+  soldInvoice           Invoice?             @relation(fields: [soldInvoiceId], references: [id])
+  createdByMembership   UserSalon?           @relation("GiftCardCreatedBy", fields: [createdByMembershipId], references: [id])
+  campaign              Campaign?            @relation("CampaignLinkedGiftCard", fields: [linkedCampaignId], references: [id])
+  redemptions           GiftCardRedemption[]
+
+  @@unique([salonId, code])
+  @@index([salonId])
+  @@index([branchId])
+}
+
+model GiftCardRedemption {
+  id         String       @id @default(cuid())
+  salonId    String
+  giftCardId String
+  customerId String?
+  invoiceId  String?
+  orderId    String?
+  amountUsed Decimal      @db.Decimal(10, 2)
+  createdAt  DateTime     @default(now())
+  salon      Salon        @relation(fields: [salonId], references: [id])
+  giftCard   GiftCard     @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+  customer   Customer?    @relation(fields: [customerId], references: [id])
+  invoice    Invoice?     @relation(fields: [invoiceId], references: [id])
+  order      OnlineOrder? @relation(fields: [orderId], references: [id])
+}
+
+model Enquiry {
+  id                     String            @id @default(cuid())
+  salonId                String
+  interestedServiceId    String?
+  interestedBranchId     String?
+  assignedToMembershipId String?
+  createdByMembershipId  String?
+  convertedCustomerId    String?
+  convertedAppointmentId String?
+  name                   String
+  phone                  String
+  email                  String?
+  source                 String
+  budget                 Decimal?          @db.Decimal(10, 2)
+  priority               String?           @default("MEDIUM")
+  status                 EnquiryStatus     @default(NEW)
+  followUpAt             DateTime?
+  notes                  String?
+  archivedAt             DateTime?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+  salon                  Salon             @relation(fields: [salonId], references: [id])
+  interestedService      Service?          @relation(fields: [interestedServiceId], references: [id])
+  interestedBranch       Branch?           @relation(fields: [interestedBranchId], references: [id])
+  assignedToMembership   UserSalon?        @relation("EnquiryAssignedTo", fields: [assignedToMembershipId], references: [id])
+  createdByMembership    UserSalon?        @relation("EnquiryCreatedBy", fields: [createdByMembershipId], references: [id])
+  convertedCustomer      Customer?         @relation("EnquiryConvertedCustomer", fields: [convertedCustomerId], references: [id])
+  convertedAppointment   Appointment?      @relation(fields: [convertedAppointmentId], references: [id])
+  followUps              EnquiryFollowUp[]
+}
+
+model EnquiryFollowUp {
+  id                String     @id @default(cuid())
+  enquiryId         String
+  actorMembershipId String?
+  note              String
+  status            String?
+  dueAt             DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime   @default(now())
+  enquiry           Enquiry    @relation(fields: [enquiryId], references: [id])
+  actorMembership   UserSalon? @relation(fields: [actorMembershipId], references: [id])
+}
+
+model ExpenseCategory {
+  id          String    @id @default(cuid())
+  salonId     String
+  name        String
+  description String?
+  isSystem    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  salon       Salon     @relation(fields: [salonId], references: [id])
+  expenses    Expense[]
+
+  @@unique([salonId, name])
+}
+
+model Expense {
+  id                     String           @id @default(cuid())
+  salonId                String
+  branchId               String?
+  categoryId             String?
+  vendorId               String?
+  createdByMembershipId  String?
+  approvedByMembershipId String?
+  title                  String
+  amount                 Decimal          @db.Decimal(10, 2)
+  expenseDate            DateTime         @default(now())
+  paymentMode            PaymentMode?
+  status                 ExpenseStatus    @default(PENDING)
+  notes                  String?
+  receiptUrl             String?
+  attachmentUrl          String?
+  approvalNote           String?
+  paidAt                 DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  salon                  Salon            @relation(fields: [salonId], references: [id])
+  branch                 Branch?          @relation(fields: [branchId], references: [id])
+  category               ExpenseCategory? @relation(fields: [categoryId], references: [id])
+  vendor                 Vendor?          @relation(fields: [vendorId], references: [id])
+  createdByMembership    UserSalon?       @relation("ExpenseCreatedBy", fields: [createdByMembershipId], references: [id])
+  approvedByMembership   UserSalon?       @relation("ExpenseApprovedBy", fields: [approvedByMembershipId], references: [id])
+
+  @@index([salonId, status])
+}
+
+model AttendanceRecord {
+  id                         String                       @id @default(cuid())
+  salonId                    String
+  branchId                   String?
+  userSalonId                String
+  createdByMembershipId      String?
+  manualEditedByMembershipId String?
+  attendanceDate             DateTime
+  status                     AttendanceStatus             @default(WORKING)
+  verificationMethod         AttendanceVerificationMethod @default(MANUAL)
+  geoStatus                  AttendanceGeoStatus          @default(NOT_CAPTURED)
+  checkInAt                  DateTime
+  checkOutAt                 DateTime?
+  workedMinutes              Int?
+  overtimeMinutes            Int?                         @default(0)
+  checkInLatitude            Decimal?                     @db.Decimal(10, 7)
+  checkInLongitude           Decimal?                     @db.Decimal(10, 7)
+  checkInAccuracyMeters      Decimal?                     @db.Decimal(8, 2)
+  checkInSelfieUrl           String?
+  checkOutLatitude           Decimal?                     @db.Decimal(10, 7)
+  checkOutLongitude          Decimal?                     @db.Decimal(10, 7)
+  checkOutAccuracyMeters     Decimal?                     @db.Decimal(8, 2)
+  checkOutSelfieUrl          String?
+  note                       String?
+  adminRemark                String?
+  manualEdited               Boolean                      @default(false)
+  manualEditedAt             DateTime?
+  createdAt                  DateTime                     @default(now())
+  updatedAt                  DateTime                     @updatedAt
+  salon                      Salon                        @relation(fields: [salonId], references: [id])
+  branch                     Branch?                      @relation(fields: [branchId], references: [id])
+  userSalon                  UserSalon                    @relation("AttendanceStaff", fields: [userSalonId], references: [id])
+  createdByMembership        UserSalon?                   @relation("AttendanceRecordedBy", fields: [createdByMembershipId], references: [id])
+  manualEditedByMembership   UserSalon?                   @relation("AttendanceManualEditedBy", fields: [manualEditedByMembershipId], references: [id])
+
+  @@unique([salonId, userSalonId, attendanceDate])
+  @@index([salonId, attendanceDate])
+}
+
+model LeaveRequest {
+  id                     String      @id @default(cuid())
+  salonId                String
+  userSalonId            String
+  approvedByMembershipId String?
+  startDate              DateTime
+  endDate                DateTime
+  reason                 String?
+  note                   String?
+  status                 LeaveStatus @default(PENDING)
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+  salon                  Salon       @relation(fields: [salonId], references: [id])
+  userSalon              UserSalon   @relation("LeaveRequestedBy", fields: [userSalonId], references: [id])
+  approvedByMembership   UserSalon?  @relation("LeaveApprovedBy", fields: [approvedByMembershipId], references: [id])
+}
+
+model Notification {
+  id          String     @id @default(cuid())
+  salonId     String
+  userSalonId String?
+  title       String
+  message     String
+  type        String?
+  linkUrl     String?
+  isRead      Boolean    @default(false)
+  metadata    Json?
+  createdAt   DateTime   @default(now())
+  salon       Salon      @relation(fields: [salonId], references: [id])
+  userSalon   UserSalon? @relation(fields: [userSalonId], references: [id])
+
+  @@index([salonId, userSalonId])
+}
+
+model AuditLog {
+  id                String     @id @default(cuid())
+  salonId           String?
+  actorUserId       String?
+  actorMembershipId String?
+  module            String
+  action            String
+  entityType        String?
+  entityId          String?
+  reference         String?
+  summary           String?
+  metadata          Json?
+  createdAt         DateTime   @default(now())
+  salon             Salon?     @relation(fields: [salonId], references: [id])
+  actorMembership   UserSalon? @relation(fields: [actorMembershipId], references: [id])
+
+  @@index([salonId, createdAt])
+}
+
+model CampaignTemplate {
+  id                    String               @id @default(cuid())
+  salonId               String
+  createdByMembershipId String?
+  name                  String
+  title                 String
+  tier                  CampaignTemplateTier @default(FREE)
+  category              String?
+  backgroundColor       String?
+  textColor             String?
+  offerText             String?
+  logoUrl               String?
+  imageUrl              String?
+  layoutJson            Json?
+  isActive              Boolean              @default(true)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  salon                 Salon                @relation(fields: [salonId], references: [id])
+  createdByMembership   UserSalon?           @relation("CampaignTemplateCreatedBy", fields: [createdByMembershipId], references: [id])
+  campaigns             Campaign[]
+}
+
+model CampaignConversion {
+  id                String       @id @default(cuid())
+  salonId           String
+  campaignId        String
+  customerId        String?
+  invoiceId         String?
+  orderId           String?
+  actorMembershipId String?
+  revenueAmount     Decimal      @default(0) @db.Decimal(12, 2)
+  createdAt         DateTime     @default(now())
+  salon             Salon        @relation(fields: [salonId], references: [id])
+  campaign          Campaign     @relation(fields: [campaignId], references: [id])
+  customer          Customer?    @relation(fields: [customerId], references: [id])
+  invoice           Invoice?     @relation(fields: [invoiceId], references: [id])
+  order             OnlineOrder? @relation(fields: [orderId], references: [id])
+  actorMembership   UserSalon?   @relation("CampaignConversionActor", fields: [actorMembershipId], references: [id])
+}
+
+model WhatsAppSetting {
+  id                    String   @id @default(cuid())
+  salonId               String
+  branchId              String?
+  providerName          String?
+  senderName            String?
+  apiUrl                String?
+  apiKeyPlaceholder     String?
+  phoneNumberId         String?
+  wabaId                String?
+  accessToken           String?  @db.Text
+  appId                 String?
+  templates             Json?
+  automationEnabled     Boolean  @default(false)
+  deliveryStatusEnabled Boolean  @default(false)
+  readStatusEnabled     Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  salon                 Salon    @relation(fields: [salonId], references: [id])
+  branch                Branch?  @relation(fields: [branchId], references: [id])
+
+  @@unique([salonId, branchId])
+}
+
+model WhatsAppAutomation {
+  id                    String     @id @default(cuid())
+  salonId               String
+  updatedByMembershipId String?
+  eventKey              String
+  templateType          String
+  audienceFilter        String?
+  mediaKind             String?
+  mediaUrl              String?
+  isEnabled             Boolean    @default(true)
+  notes                 String?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+  salon                 Salon      @relation(fields: [salonId], references: [id])
+  updatedByMembership   UserSalon? @relation("WhatsAppAutomationUpdatedBy", fields: [updatedByMembershipId], references: [id])
+}
+
+model WhatsAppLog {
+  id                String            @id @default(cuid())
+  salonId           String
+  customerId        String?
+  actorMembershipId String?
+  campaignId        String?
+  phone             String
+  templateType      String?
+  message           String
+  status            WhatsAppLogStatus @default(PENDING)
+  linkUrl           String?
+  metadata          Json?
+  createdAt         DateTime          @default(now())
+  salon             Salon             @relation(fields: [salonId], references: [id])
+  customer          Customer?         @relation(fields: [customerId], references: [id])
+  actorMembership   UserSalon?        @relation("WhatsAppLogActor", fields: [actorMembershipId], references: [id])
+  campaign          Campaign?         @relation(fields: [campaignId], references: [id])
+}
+
+// =================== Settings Models (added to back dead JSON metadata) ===================
+
+// Shift Management - replaces shiftManagement JSON
+model Shift {
+  id             String       @id @default(cuid())
+  salonId        String
+  branchId       String?
+  name           String
+  active         Boolean      @default(true)
+  sameForAllDays Boolean      @default(true)
+  startTime      String? // "HH:MM" - used when sameForAllDays=true
+  endTime        String?
+  breakLabel     String?
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  salon          Salon        @relation(fields: [salonId], references: [id])
+  branch         Branch?      @relation(fields: [branchId], references: [id])
+  days           ShiftDay[]
+  breaks         ShiftBreak[]
+  members        UserSalon[]
+
+  @@index([salonId])
+  @@index([branchId])
+}
+
+model ShiftDay {
+  id        String  @id @default(cuid())
+  shiftId   String
+  dayOfWeek Int // 0=Sunday ... 6=Saturday
+  active    Boolean @default(true)
+  startTime String // "HH:MM"
+  endTime   String // "HH:MM"
+  shift     Shift   @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@unique([shiftId, dayOfWeek])
+}
+
+model ShiftBreak {
+  id       String  @id @default(cuid())
+  shiftId  String
+  name     String
+  active   Boolean @default(true)
+  fromTime String // "HH:MM"
+  toTime   String // "HH:MM"
+  shift    Shift   @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+}
+
+// Tax Rate - replaces taxMapping.rates JSON
+model TaxRate {
+  id            String   @id @default(cuid())
+  salonId       String
+  branchId      String?
+  label         String
+  code          String
+  rate          Decimal  @db.Decimal(5, 2)
+  active        Boolean  @default(true)
+  applicableFor String   @default("SERVICE,PRODUCT,MEMBERSHIP,PACKAGE")
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  salon         Salon    @relation(fields: [salonId], references: [id])
+  branch        Branch?  @relation(fields: [branchId], references: [id])
+
+  @@unique([salonId, code])
+  @@index([salonId])
+  @@index([branchId])
+}
+
+// Feedback Type - replaces feedbackSetting.types JSON
+model FeedbackType {
+  id        String   @id @default(cuid())
+  salonId   String
+  slug      String
+  name      String
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  salon     Salon    @relation(fields: [salonId], references: [id])
+
+  @@unique([salonId, slug])
+  @@index([salonId])
+}
+
+// Designation - replaces designations JSON
+model Designation {
+  id          String   @id @default(cuid())
+  salonId     String
+  branchId    String?
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  salon       Salon    @relation(fields: [salonId], references: [id])
+  branch      Branch?  @relation(fields: [branchId], references: [id])
+
+  @@unique([salonId, name])
+  @@index([salonId])
+  @@index([branchId])
+}
+
+// Referral Rule - replaces referralSettings JSON
+model ReferralRule {
+  id                       String   @id @default(cuid())
+  salonId                  String   @unique
+  enabled                  Boolean  @default(false)
+  maxReferLimit            Int      @default(1000)
+  referrerMaxBenefitAmount Decimal  @default(0) @db.Decimal(10, 2)
+  referrerFixedAmount      Decimal  @default(0) @db.Decimal(10, 2)
+  referrerPercentage       Decimal  @default(0) @db.Decimal(5, 2)
+  referredMaxBenefitAmount Decimal  @default(0) @db.Decimal(10, 2)
+  referredFixedAmount      Decimal  @default(0) @db.Decimal(10, 2)
+  referredPercentage       Decimal  @default(0) @db.Decimal(5, 2)
+  notes                    String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  salon                    Salon    @relation(fields: [salonId], references: [id])
+}
+
+// Referral Code - tracks issued referral codes per customer
+model ReferralCode {
+  id             String    @id @default(cuid())
+  salonId        String
+  customerId     String
+  code           String
+  refereeId      String? // customer who used the code
+  redeemedAt     DateTime?
+  status         String    @default("ACTIVE") // ACTIVE, REDEEMED, EXPIRED
+  referrerReward Decimal   @default(0) @db.Decimal(10, 2)
+  refereeReward  Decimal   @default(0) @db.Decimal(10, 2)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  salon          Salon     @relation(fields: [salonId], references: [id])
+  customer       Customer  @relation(fields: [customerId], references: [id])
+  referee        Customer? @relation("ReferralReferee", fields: [refereeId], references: [id])
+
+  @@unique([salonId, code])
+  @@index([salonId, customerId])
+}
+
+// Referral Coupon — eligible categories join table
+model ReferralCouponCategory {
+  id         String          @id @default(cuid())
+  couponId   String
+  categoryId String
+  coupon     Coupon          @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  category   ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, categoryId])
+  @@index([categoryId])
+}
+
+// Referral Coupon — eligible services join table
+model ReferralCouponService {
+  id        String  @id @default(cuid())
+  couponId  String
+  serviceId String
+  coupon    Coupon  @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, serviceId])
+  @@index([serviceId])
+}
+
+// Affiliate Credit Wallet — partner wallet balance
+model AffiliateCreditWallet {
+  id             String                       @id @default(cuid())
+  salonId        String
+  partnerId      String // customerId of the partner
+  balance        Decimal                      @default(0) @db.Decimal(12, 2)
+  totalEarned    Decimal                      @default(0) @db.Decimal(12, 2)
+  totalRedeemed  Decimal                      @default(0) @db.Decimal(12, 2)
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  salon          Salon                        @relation(fields: [salonId], references: [id])
+  partner        Customer                     @relation("AffiliateWalletPartner", fields: [partnerId], references: [id])
+  transactions   AffiliateCreditTransaction[]
+  payoutRequests CreditPayoutRequest[]
+
+  @@unique([salonId, partnerId])
+  @@index([salonId, partnerId])
+}
+
+// Affiliate Credit Transaction — ledger for wallet activity
+model AffiliateCreditTransaction {
+  id        String                 @id @default(cuid())
+  salonId   String
+  walletId  String
+  type      AffiliateCreditTxnType
+  amount    Decimal                @db.Decimal(12, 2)
+  invoiceId String?
+  note      String?
+  createdAt DateTime               @default(now())
+  salon     Salon                  @relation(fields: [salonId], references: [id])
+  wallet    AffiliateCreditWallet  @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  invoice   Invoice?               @relation(fields: [invoiceId], references: [id])
+
+  @@index([salonId, walletId])
+  @@index([walletId])
+}
+
+// Credit Payout Request — cash withdrawal requests
+model CreditPayoutRequest {
+  id              String                @id @default(cuid())
+  salonId         String
+  walletId        String
+  partnerId       String
+  creditsRedeemed Decimal               @db.Decimal(12, 2)
+  cashAmount      Decimal               @db.Decimal(12, 2)
+  conversionRatio Decimal               @default(0.50) @db.Decimal(5, 2)
+  status          PayoutRequestStatus   @default(PENDING)
+  approvedBy      String?
+  approvedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime              @default(now())
+  salon           Salon                 @relation(fields: [salonId], references: [id])
+  wallet          AffiliateCreditWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  partner         Customer              @relation("AffiliatePayoutPartner", fields: [partnerId], references: [id])
+
+  @@index([salonId, status])
+  @@index([walletId])
+}
+
+model TaxSlab {
+  id        String   @id @default(cuid())
+  salonId   String
+  name      String
+  slabFrom  Decimal  @db.Decimal(12, 2)
+  slabTo    Decimal  @db.Decimal(12, 2)
+  rate      Decimal  @db.Decimal(5, 2)
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  salon     Salon    @relation(fields: [salonId], references: [id])
+
+  @@index([salonId])
+}
+
+// PNL Category - replaces pnlCategories JSON
+model PnlCategory {
+  id             String   @id @default(cuid())
+  salonId        String
+  name           String
+  type           String // INCOME, EXPENSE
+  sequenceNumber Int      @default(0)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  salon          Salon    @relation(fields: [salonId], references: [id])
+
+  @@index([salonId])
+}

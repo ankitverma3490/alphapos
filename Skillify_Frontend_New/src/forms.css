@@ -1,0 +1,68 @@
+/* ════════════════════════════════════════════
+   GLOBAL FORM FIELDS STANDARDIZATION (PREMIUM)
+════════════════════════════════════════════ */
+
+/* Standardize Inputs, Selects, Textareas */
+.hub-form-group input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]), 
+.modal-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+.hub-form-group select, .modal-body select, 
+.hub-form-group textarea, .modal-body textarea, 
+.hub-input {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  min-height: 48px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+
+/* Focus States */
+.hub-form-group input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):focus, 
+.modal-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):focus, 
+.hub-form-group select:focus, .modal-body select:focus, 
+.hub-form-group textarea:focus, .modal-body textarea:focus, 
+.hub-input:focus {
+  background: #ffffff;
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+  outline: none;
+}
+
+/* Hover States */
+.hub-form-group input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):hover:not(:focus), 
+.modal-body input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):hover:not(:focus), 
+.hub-form-group select:hover:not(:focus), .modal-body select:hover:not(:focus), 
+.hub-form-group textarea:hover:not(:focus), .modal-body textarea:hover:not(:focus), 
+.hub-input:hover:not(:focus) {
+  border-color: #94a3b8;
+}
+
+/* Fix Chrome Yellow Autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 50px #ffffff inset !important;
+    -webkit-text-fill-color: #0f172a !important;
+    border: 1px solid #0ea5e9 !important;
+}
+
+/* Standardize Labels */
+.hub-form-group label:not([style*="align-items: center"]):not([style*="display: flex"]), 
+.modal-content label:not([style*="align-items: center"]):not([style*="display: flex"]),
+.modal-body label:not([style*="align-items: center"]):not([style*="display: flex"]) {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  margin-bottom: 6px !important;
+  display: block !important;
+}
+
+/* Clean up input group borders/backgrounds where applied locally */
+.hub-form-group {
+    margin-bottom: 0px;
+}
