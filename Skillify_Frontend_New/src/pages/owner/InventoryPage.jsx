@@ -526,11 +526,11 @@ export default function InventoryPage() {
 
       if (vendorEmail) {
         try {
-          const salonName = auth?.membership?.salonName || "Salon";
+          const salonName = auth?.membership?.salonName || "Cafe";
           const placedBy = auth?.user?.name || "";
           const branch = branches.find((b) => b.id === (purchaseOrderForm.branchId || createdOrder?.branchId));
           const orderNumber = createdOrder?.orderNumber || "PO";
-          const orderDate = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+          const orderDate = new Date().toLocaleDateString("en-NZ", { day: "2-digit", month: "short", year: "numeric" });
 
           let grandTotal = 0;
           const itemLines = purchaseOrderForm.items.map((item, idx) => {
@@ -1747,7 +1747,7 @@ export default function InventoryPage() {
                 <div className="sp-group">
                   <label className="sp-label">Branch</label>
                   <CustomDropdown className="sp-input" value={vendorForm.branchId} onChange={e => setVendorForm({ ...vendorForm, branchId: e.target.value })}>
-                    <option value="">Salon wide</option>
+                    <option value="">Cafe wide</option>
                     {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
                   </CustomDropdown>
                 </div>

@@ -324,9 +324,9 @@ export default function ReferralProgramPage() {
                           </div>
                           <div style={{ fontSize: 13, color: "#64748b", display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                             <span style={{ background: "#e0e7ff", color: "#4338ca", padding: "2px 8px", borderRadius: 12, fontWeight: 500, fontSize: 12 }}>
-                              {c.discountType === "PERCENT" ? `${c.discountValue}% OFF` : `₹${c.discountValue} OFF`}
+                              {c.discountType === "PERCENT" ? `${c.discountValue}% OFF` : `NZ$${c.discountValue} OFF`}
                             </span>
-                            {c.minBillAmount ? <span>Min Bill: ₹{c.minBillAmount}</span> : null}
+                            {c.minBillAmount ? <span>Min Bill: NZ${c.minBillAmount}</span> : null}
                             <span>Used: <strong>{c._count?.redemptions || 0}</strong> {c.usageLimit ? `/ ${c.usageLimit}` : ""}</span>
                           </div>
                           {(c.partnerCreditType || c.partnerCustomerId) && (
@@ -334,7 +334,7 @@ export default function ReferralProgramPage() {
                               <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e" }}></span>
                               {c.partnerCustomerId ? <span>Partner: <strong>{partnerLabel(c)}</strong></span> : <span>Generic Partner Coupon</span>}
                               <span style={{ color: "#cbd5e1" }}>|</span>
-                              <span>Partner Earns: <strong>{c.partnerCreditType === "PERCENT" ? `${c.partnerCreditValue}%` : `₹${c.partnerCreditValue}`}</strong></span>
+                              <span>Partner Earns: <strong>{c.partnerCreditType === "PERCENT" ? `${c.partnerCreditValue}%` : `NZ$${c.partnerCreditValue}`}</strong></span>
                             </div>
                           )}
                           <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 8, lineHeight: 1.5 }}>
@@ -397,11 +397,11 @@ export default function ReferralProgramPage() {
                     <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>Discount Type</span>
                     <div style={{ display: 'flex', background: '#f8fafc', padding: 4, borderRadius: 10, border: '1px solid #e2e8f0' }}>
                       <div onClick={() => setCouponForm(prev => ({ ...prev, discountType: "PERCENT" }))} style={{ flex: 1, textAlign: 'center', padding: '10px 4px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', background: couponForm.discountType === "PERCENT" ? 'white' : 'transparent', boxShadow: couponForm.discountType === "PERCENT" ? '0 2px 5px rgba(0,0,0,0.05)' : 'none', color: couponForm.discountType === "PERCENT" ? '#0f172a' : '#64748b' }}>% Pct</div>
-                      <div onClick={() => setCouponForm(prev => ({ ...prev, discountType: "FIXED" }))} style={{ flex: 1, textAlign: 'center', padding: '10px 4px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', background: couponForm.discountType === "FIXED" ? 'white' : 'transparent', boxShadow: couponForm.discountType === "FIXED" ? '0 2px 5px rgba(0,0,0,0.05)' : 'none', color: couponForm.discountType === "FIXED" ? '#0f172a' : '#64748b' }}>₹ Fixed</div>
+                      <div onClick={() => setCouponForm(prev => ({ ...prev, discountType: "FIXED" }))} style={{ flex: 1, textAlign: 'center', padding: '10px 4px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', background: couponForm.discountType === "FIXED" ? 'white' : 'transparent', boxShadow: couponForm.discountType === "FIXED" ? '0 2px 5px rgba(0,0,0,0.05)' : 'none', color: couponForm.discountType === "FIXED" ? '#0f172a' : '#64748b' }}>NZ$ Fixed</div>
                     </div>
                   </div>
                   <label><span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>Value <span style={{ color: "#ef4444" }}>*</span></span><input type="number" required min="0" step="0.01" value={couponForm.discountValue} onChange={(e) => setCouponForm(prev => ({ ...prev, discountValue: e.target.value }))} style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none', transition: "all 0.2s", boxSizing: "border-box" }} onFocus={(e) => { e.target.style.borderColor = "#3b82f6"; e.target.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)"; }} onBlur={(e) => { e.target.style.borderColor = "#cbd5e1"; e.target.style.boxShadow = "none"; }} /></label>
-                  <label><span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>Min Bill Amount (₹)</span><input type="number" min="0" value={couponForm.minBillAmount} onChange={(e) => setCouponForm(prev => ({ ...prev, minBillAmount: e.target.value }))} placeholder="Optional" style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none', transition: "all 0.2s", boxSizing: "border-box" }} onFocus={(e) => { e.target.style.borderColor = "#3b82f6"; e.target.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)"; }} onBlur={(e) => { e.target.style.borderColor = "#cbd5e1"; e.target.style.boxShadow = "none"; }} /></label>
+                  <label><span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>Min Bill Amount (NZ$)</span><input type="number" min="0" value={couponForm.minBillAmount} onChange={(e) => setCouponForm(prev => ({ ...prev, minBillAmount: e.target.value }))} placeholder="Optional" style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none', transition: "all 0.2s", boxSizing: "border-box" }} onFocus={(e) => { e.target.style.borderColor = "#3b82f6"; e.target.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)"; }} onBlur={(e) => { e.target.style.borderColor = "#cbd5e1"; e.target.style.boxShadow = "none"; }} /></label>
                 </div>
                 
                 <div style={{ height: 1, background: "#f1f5f9", margin: "8px 0" }}></div>
@@ -412,7 +412,7 @@ export default function ReferralProgramPage() {
                     <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>Credit Type</span>
                     <div style={{ display: 'flex', background: '#f8fafc', padding: 4, borderRadius: 10, border: '1px solid #e2e8f0' }}>
                       <div onClick={() => setCouponForm(prev => ({ ...prev, partnerCreditType: "PERCENT" }))} style={{ flex: 1, textAlign: 'center', padding: '10px 4px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', background: couponForm.partnerCreditType === "PERCENT" ? 'white' : 'transparent', boxShadow: couponForm.partnerCreditType === "PERCENT" ? '0 2px 5px rgba(0,0,0,0.05)' : 'none', color: couponForm.partnerCreditType === "PERCENT" ? '#0f172a' : '#64748b' }}>% Pct</div>
-                      <div onClick={() => setCouponForm(prev => ({ ...prev, partnerCreditType: "FIXED" }))} style={{ flex: 1, textAlign: 'center', padding: '10px 4px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', background: couponForm.partnerCreditType === "FIXED" ? 'white' : 'transparent', boxShadow: couponForm.partnerCreditType === "FIXED" ? '0 2px 5px rgba(0,0,0,0.05)' : 'none', color: couponForm.partnerCreditType === "FIXED" ? '#0f172a' : '#64748b' }}>₹ Fixed</div>
+                      <div onClick={() => setCouponForm(prev => ({ ...prev, partnerCreditType: "FIXED" }))} style={{ flex: 1, textAlign: 'center', padding: '10px 4px', borderRadius: 8, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', background: couponForm.partnerCreditType === "FIXED" ? 'white' : 'transparent', boxShadow: couponForm.partnerCreditType === "FIXED" ? '0 2px 5px rgba(0,0,0,0.05)' : 'none', color: couponForm.partnerCreditType === "FIXED" ? '#0f172a' : '#64748b' }}>NZ$ Fixed</div>
                     </div>
                   </div>
                   <label><span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#475569', marginBottom: 6 }}>Credit Value</span><input type="number" min="0" step="0.01" value={couponForm.partnerCreditValue} onChange={(e) => setCouponForm(prev => ({ ...prev, partnerCreditValue: e.target.value }))} style={{ width: '100%', padding: '12px 16px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none', transition: "all 0.2s", boxSizing: "border-box" }} onFocus={(e) => { e.target.style.borderColor = "#3b82f6"; e.target.style.boxShadow = "0 0 0 3px rgba(59, 130, 246, 0.1)"; }} onBlur={(e) => { e.target.style.borderColor = "#cbd5e1"; e.target.style.boxShadow = "none"; }} /></label>
@@ -597,7 +597,7 @@ export default function ReferralProgramPage() {
                           <div style={{ fontSize: 14, color: "#475569", marginTop: 6, display: "flex", alignItems: "center", gap: 8 }}>
                             <span style={{ fontWeight: 600, color: "#0f172a" }}>{Number(p.creditsRedeemed ?? 0)} cr</span> 
                             <span style={{ color: "#94a3b8" }}>→</span> 
-                            <span style={{ fontWeight: 600, color: "#16a34a" }}>₹{Number(p.cashAmount ?? 0).toFixed(2)}</span>
+                            <span style={{ fontWeight: 600, color: "#16a34a" }}>NZ${Number(p.cashAmount ?? 0).toFixed(2)}</span>
                           </div>
                           {p.rejectionReason && <div style={{ fontSize: 12, color: "#ef4444", marginTop: 6, background: "#fef2f2", padding: "4px 8px", borderRadius: 4 }}>Reason: {p.rejectionReason}</div>}
                         </div>
@@ -633,8 +633,8 @@ export default function ReferralProgramPage() {
                 <div style={{ background: "#f0fdf4", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Balance</div><div style={{ fontSize: 24, fontWeight: 700, color: "#16a34a", marginTop: 4 }}>{Number(walletDetail.wallet.balance)}</div></div>
                 <div style={{ background: "#f8fafc", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Earned</div><div style={{ fontSize: 24, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>{Number(walletDetail.wallet.totalEarned)}</div></div>
                 <div style={{ background: "#f8fafc", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Redeemed</div><div style={{ fontSize: 24, fontWeight: 700, color: "#64748b", marginTop: 4 }}>{Number(walletDetail.wallet.totalRedeemed)}</div></div>
-                <div style={{ background: "#f8fafc", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Service Rate</div><div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>1 cr = ₹{ratios.service}</div></div>
-                <div style={{ background: "#f8fafc", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Cash Rate</div><div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>1 cr = ₹{ratios.cash}</div></div>
+                <div style={{ background: "#f8fafc", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Service Rate</div><div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>1 cr = NZ${ratios.service}</div></div>
+                <div style={{ background: "#f8fafc", borderRadius: 8, padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>Cash Rate</div><div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>1 cr = NZ${ratios.cash}</div></div>
               </div>
               <h4 style={{ margin: "0 0 8px", fontSize: 14 }}>Transaction Ledger</h4>
               {walletDetail.transactions?.length === 0 ? (
@@ -722,8 +722,8 @@ export default function ReferralProgramPage() {
               <div style={{ background: redeemType === "service" ? "#f0fdf4" : "#fefce8", borderRadius: 10, padding: 12, marginBottom: 20, fontSize: 14 }}>
                 <div style={{ fontWeight: 600, color: redeemType === "service" ? "#166534" : "#854d0e" }}>
                   {redeemType === "service"
-                    ? `${redeemAmount} credits = ₹${Number(redeemAmount) * ratios.service} service discount`
-                    : `${redeemAmount} credits = ₹${(Number(redeemAmount) * ratios.cash).toFixed(2)} cash payout`
+                    ? `${redeemAmount} credits = NZ$${Number(redeemAmount) * ratios.service} service discount`
+                    : `${redeemAmount} credits = NZ$${(Number(redeemAmount) * ratios.cash).toFixed(2)} cash payout`
                   }
                 </div>
                 {redeemType === "cash" && (

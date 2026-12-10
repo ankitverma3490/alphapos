@@ -141,7 +141,7 @@ export default function ExpertsPage() {
       <div className="item-head" style={{ marginBottom: 18 }}>
         <div>
           <h2>Experts</h2>
-          <p className="muted">Service experts, stylists, and salon specialists live here. POS only picks them per service line, while this page manages the team separately.</p>
+          <p className="muted">Baristas, counter staff, and cafe team members live here. POS only picks them per order line, while this page manages the team separately.</p>
         </div>
       </div>
 
@@ -206,7 +206,7 @@ export default function ExpertsPage() {
 
         <div className="panel-card">
           <h3>Expert Guide</h3>
-          <p className="muted">Use this page to map salon experts to services. POS will only request a staff selection on service rows, never on product rows.</p>
+          <p className="muted">Use this page to map cafe experts to services. POS will only request a staff selection on service rows, never on product rows.</p>
           <div className="list-stack" style={{ marginTop: 12 }}>
             <div className="list-item"><strong>Service assignment</strong><div className="item-meta">Experts show up in service selection for billing and bookings.</div></div>
             <div className="list-item"><strong>Branch access</strong><div className="item-meta">Lock an expert to one branch or let them float across the salon.</div></div>
@@ -240,7 +240,7 @@ export default function ExpertsPage() {
             </div>
           </div>
         ))}
-        {!status.loading && !rows.length && <EmptyState title="No experts found" message="Create the first expert login to assign salon services and manage staff listings." />}
+        {!status.loading && !rows.length && <EmptyState title="No experts found" message="Create the first expert login to assign cafe services and manage staff listings." />}
       </div>
     </div>
   );

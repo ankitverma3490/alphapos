@@ -149,14 +149,14 @@ export default function CustomerPortalSettingsPage() {
             </div>
           </div>
           <div className="summary-box" style={{ marginTop: 16 }}>
-            <strong>Salon Context</strong>
+            <strong>Cafe Context</strong>
             {preview || auth?.membership?.salonName ? (
               <>
-                <p style={{ marginTop: 10 }}>{preview?.salon?.name || auth?.membership?.salonName || "Salon"}</p>
+                <p style={{ marginTop: 10 }}>{preview?.salon?.name || auth?.membership?.salonName || "Cafe"}</p>
                 <p className="item-meta">Catalog slug: {slug || "Not available yet"}</p>
               </>
             ) : (
-              <EmptyState title="Salon context unavailable" message="Portal settings loaded without storefront preview context. Save the catalog once to enrich these customer-facing links." />
+              <EmptyState title="Cafe context unavailable" message="Portal settings loaded without storefront preview context. Save the catalog once to enrich these customer-facing links." />
             )}
           </div>
         </div>

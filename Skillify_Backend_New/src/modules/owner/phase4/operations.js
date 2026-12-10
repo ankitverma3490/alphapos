@@ -444,7 +444,7 @@ export const registerOperationsRoutes = (ownerRouter) => {
     const row = await prisma.expense.findFirst({ where: { id: req.params.id, salonId: req.salonId } });
     if (!row) return res.status(404).json({ message: "Expense not found" });
     await prisma.expense.delete({ where: { id: row.id } });
-    await createAuditLog({ salonId: req.salonId, actorUserId: req.user.userId, actorMembershipId: req.user.membershipId, module: "EXPENSES", action: "EXPENSE_DELETED", entityType: "Expense", entityId: row.id, summary: `Expense "${row.title}" (₹${row.amount}) deleted` });
+    await createAuditLog({ salonId: req.salonId, actorUserId: req.user.userId, actorMembershipId: req.user.membershipId, module: "EXPENSES", action: "EXPENSE_DELETED", entityType: "Expense", entityId: row.id, summary: `Expense "${row.title}" (NZ$${row.amount}) deleted` });
     res.json({ message: "Expense deleted" });
   });
 

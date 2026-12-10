@@ -50,13 +50,13 @@ export default function CustomerRegisterPage() {
           ) : (
             <>
           {!form.salonSlug ? (
-            <EmptyState title="Waiting for salon slug" message="The salon slug connects your new account to the right booking, storefront, and invoice history. Ask the business to share it if needed." />
+            <EmptyState title="Waiting for cafe slug" message="The cafe slug connects your new account to the right booking, storefront, and invoice history. Ask the business to share it if needed." />
           ) : null}
-          <p className="muted">Use the salon slug shared by the business so your account connects to the right storefront and history.</p>
+          <p className="muted">Use the cafe slug shared by the business so your account connects to the right storefront and history.</p>
           <form className="form-grid" onSubmit={submit}>
             <label>
-              <span className="muted">Salon slug</span>
-              <input placeholder="Salon slug" value={form.salonSlug} onChange={(event) => setForm({ ...form, salonSlug: event.target.value })} />
+              <span className="muted">Cafe slug</span>
+              <input placeholder="Cafe slug" value={form.salonSlug} onChange={(event) => setForm({ ...form, salonSlug: event.target.value })} />
             </label>
             <label>
               <span className="muted">Full name</span>

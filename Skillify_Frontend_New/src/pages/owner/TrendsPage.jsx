@@ -26,7 +26,7 @@ const FILTERS = [
   { key: "overall", label: "Overall", icon: TrendingUp },
   { key: "service", label: "Service",  icon: Scissors },
   { key: "product", label: "Product",  icon: Droplet },
-  { key: "stylist", label: "Stylist",  icon: Users },
+  { key: "stylist", label: "Staff",  icon: Users },
 ];
 
 /* ── helpers ───────────────────────────────────── */
@@ -260,13 +260,13 @@ export default function TrendsPage() {
             {activeFilter === "overall" ? "Revenue Split" :
              activeFilter === "service" ? "Service Revenue" :
              activeFilter === "product" ? "Product Revenue" :
-             activeFilter === "stylist" ? "Stylist Revenue" : "Revenue Split"}
+             activeFilter === "stylist" ? "Staff Revenue" : "Revenue Split"}
           </p>
           <p className="chart-card-sub">
             {activeFilter === "overall" ? "Breakdown by category" :
              activeFilter === "service" ? "Service-only sales" :
              activeFilter === "product" ? "Product-only sales" :
-             activeFilter === "stylist" ? "Top stylists by revenue" : "Breakdown by category"}
+             activeFilter === "stylist" ? "Top staff by revenue" : "Breakdown by category"}
           </p>
           {loading ? (
             <div style={{ height: 280, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -297,7 +297,7 @@ export default function TrendsPage() {
                 {activeFilter === "overall" ? "Revenue Trend" :
                  activeFilter === "service" ? "Service Revenue Trend" :
                  activeFilter === "product" ? "Product Revenue Trend" :
-                 activeFilter === "stylist" ? "Stylist Revenue Trend" : "Revenue Trend"}
+                 activeFilter === "stylist" ? "Staff Revenue Trend" : "Revenue Trend"}
               </p>
               <p className="chart-card-sub" style={{ margin: "2px 0 0" }}>Over-time performance</p>
             </div>
@@ -348,13 +348,13 @@ export default function TrendsPage() {
             {activeFilter === "overall" ? "Revenue Breakdown" :
              activeFilter === "service" ? "Service Performance" :
              activeFilter === "product" ? "Product Performance" :
-             activeFilter === "stylist" ? "Stylist Performance" : "Revenue Breakdown"}
+             activeFilter === "stylist" ? "Staff Performance" : "Revenue Breakdown"}
           </p>
           <p className="chart-card-sub">
             {activeFilter === "overall" ? "Category share of total" :
              activeFilter === "service" ? "Service-only breakdown" :
              activeFilter === "product" ? "Product-only breakdown" :
-             activeFilter === "stylist" ? "Stylist revenue share" : "Category share of total"}
+             activeFilter === "stylist" ? "Staff revenue share" : "Category share of total"}
           </p>
           {activeFilter === "overall" ? [
             { label: "Services",    value: serviceRev,  color: PALETTE.service },
@@ -399,7 +399,7 @@ export default function TrendsPage() {
 
         {/* Top Staff */}
         <div className="chart-card">
-          <p className="chart-card-title" style={{ display: "flex", alignItems: "center", gap: 7 }}><Star size={15} color="#f59e0b" /> Top Stylists</p>
+          <p className="chart-card-title" style={{ display: "flex", alignItems: "center", gap: 7 }}><Star size={15} color="#f59e0b" /> Top Staff</p>
           <p className="chart-card-sub">By revenue generated</p>
           {topStaff.length === 0 ? (
             <div style={{ textAlign: "center", color: "#cbd5e1", paddingTop: 32 }}>

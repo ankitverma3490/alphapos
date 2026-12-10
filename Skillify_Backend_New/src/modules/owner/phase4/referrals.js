@@ -517,7 +517,7 @@ export const registerReferralRoutes = (ownerRouter) => {
         }
 
         if (coupon.minBillAmount != null && totalEligibleAmount < toNumber(coupon.minBillAmount)) {
-          return res.status(400).json({ message: `Minimum bill amount of ₹${coupon.minBillAmount} not reached. Current eligible amount: ₹${totalEligibleAmount.toFixed(2)}` });
+          return res.status(400).json({ message: `Minimum bill amount of NZ$${coupon.minBillAmount} not reached. Current eligible amount: NZ$${totalEligibleAmount.toFixed(2)}` });
         }
 
         const ratios = await readAffiliateRatios(prisma, salonId);
@@ -538,7 +538,7 @@ export const registerReferralRoutes = (ownerRouter) => {
           totalDiscount,
           totalPartnerCredits,
           partnerCreditNote: totalPartnerCredits > 0
-            ? `${totalPartnerCredits.toFixed(2)} credits will be deposited to partner wallet. 1 credit = ₹${ratios.service} for services, ₹${ratios.cash} for cash.`
+            ? `${totalPartnerCredits.toFixed(2)} credits will be deposited to partner wallet. 1 credit = NZ$${ratios.service} for items, NZ$${ratios.cash} for cash.`
             : null,
         });
       } catch (err) { next(err); }
@@ -760,7 +760,7 @@ export const registerReferralRoutes = (ownerRouter) => {
               walletId: wallet.id,
               type: "CASH_WITHDRAWAL",
               amount: credits,
-              note: `Cash withdrawal request: ${credits} credits → ₹${cashAmount.toFixed(2)}`,
+              note: `Cash withdrawal request: ${credits} credits → NZ$${cashAmount.toFixed(2)}`,
             },
           });
 

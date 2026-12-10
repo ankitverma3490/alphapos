@@ -474,7 +474,7 @@ export default function CustomersPage() {
       setCustomerDetail(detailRes.data);
       // Show popup with View Invoice + Download buttons (like Membership/Package)
       if (res.data?.invoice) {
-        setInvoiceSuccessData({ type: "Advance", name: `₹${Number(advanceForm.amount).toLocaleString("en-IN")} advance added`, invoice: res.data.invoice });
+        setInvoiceSuccessData({ type: "Advance", name: `NZ$${Number(advanceForm.amount).toLocaleString("en-NZ")} advance added`, invoice: res.data.invoice });
       }
     } catch (e) {
       alert("Failed to add advance");
@@ -635,7 +635,7 @@ export default function CustomersPage() {
       const totalPayment = onlineVal + offlineVal + balanceVal;
 
       if (totalPayment !== amountVal) {
-        setGiftCardError(`Total payments (Online: ₹${onlineVal} + Offline: ₹${offlineVal} + Balance: ₹${balanceVal} = ₹${totalPayment}) must be equal to the gift card amount (₹${amountVal}).`);
+        setGiftCardError(`Total payments (Online: NZ$${onlineVal} + Offline: NZ$${offlineVal} + Balance: NZ$${balanceVal} = NZ$${totalPayment}) must be equal to the gift card amount (NZ$${amountVal}).`);
         return;
       }
 
@@ -689,7 +689,7 @@ export default function CustomersPage() {
       const totalPayment = onlineVal + offlineVal + balanceVal;
 
       if (totalPayment !== priceVal) {
-        setPackageError(`Total payments (Online: ₹${onlineVal} + Offline: ₹${offlineVal} + Balance: ₹${balanceVal} = ₹${totalPayment}) must be equal to the package price (₹${priceVal}).`);
+        setPackageError(`Total payments (Online: NZ$${onlineVal} + Offline: NZ$${offlineVal} + Balance: NZ$${balanceVal} = NZ$${totalPayment}) must be equal to the package price (NZ$${priceVal}).`);
         return;
       }
 
@@ -902,7 +902,7 @@ export default function CustomersPage() {
       "Membership Count (Optional)",
       "Package Count (Optional)",
       "Source (Optional)",
-      "GST Number (Optional)",
+      "TIN / VAGST No. (Optional)",
       "Notes (Optional)",
       "Tags (Optional)"
     ];
@@ -914,7 +914,7 @@ export default function CustomersPage() {
       ["92330292304", "Fahad Raza", "Male", "fahad.raza@example.com", "1988-12-05", "2016-01-15", "2026-02-28", "1", "1800", "1800", "0", "50", "FAHAD2304", "0", "200", "0", "0", "Google Search", "", "Evening appointments only", "New Customer"],
       ["92316918941", "Nida Hussain", "Female", "nida.h@example.com", "1993-07-19", "", "2026-03-01", "2", "3200", "1600", "1", "100", "NIDA8941", "0", "0", "0", "0", "Walk-in", "", "Prefers weekend slots", "Regular"],
       ["92355747179", "Kamran Ali", "Male", "kamran.ali@example.com", "1991-09-14", "2019-04-05", "2026-03-12", "4", "8900", "2225", "0", "220", "KAMRAN7179", "0", "0", "0", "1", "Facebook", "", "Skin treatment routine", "Regular; Package Holder"],
-      ["92358594452", "Hira Smith", "Female", "hira.smith@example.com", "1996-03-22", "", "2026-03-16", "6", "15400", "2566", "3", "450", "HIRA4452", "0", "0", "1", "0", "Referral", "", "Prefers Senior Stylist", "VIP; Platinum"],
+      ["92358594452", "Hira Smith", "Female", "hira.smith@example.com", "1996-03-22", "", "2026-03-16", "6", "15400", "2566", "3", "450", "HIRA4452", "0", "0", "1", "0", "Referral", "", "Prefers Oat Milk Latte", "VIP; Platinum"],
       ["92329807676", "Ibrahim Ahmed", "Male", "ibrahim.ahmed@example.com", "1985-11-11", "2012-12-12", "2026-03-05", "2", "4000", "2000", "0", "80", "IBRAHIM7676", "0", "0", "0", "0", "Walk-in", "", "Monthly haircut", "Regular"]
     ];
 
@@ -1549,7 +1549,7 @@ export default function CustomersPage() {
                   <label>Quick Filter</label>
                   <CustomDropdown value={filterType} onChange={(event) => setFilterType(event.target.value)}>
                     <option value="">All Customers</option>
-                    <option value="high_spender">High Spenders (INR 10k+)</option>
+                    <option value="high_spender">High Spenders (NZD 10k+)</option>
                     <option value="lost_customer">Non-Returning (90+ Days)</option>
                     <option value="active_membership">Active Membership</option>
                     <option value="active_package">Active Package</option>
@@ -1677,8 +1677,8 @@ export default function CustomersPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>GST Number</label>
-                  <input type="text" value={formData.gst} placeholder="Enter GSTIN" onChange={(event) => setFormData((current) => ({ ...current, gst: event.target.value }))} style={{ padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.95rem', outline: 'none', transition: 'border-color 0.2s', width: '100%', boxSizing: 'border-box' }} onFocus={(e) => e.target.style.borderColor = 'var(--accent, #3b82f6)'} onBlur={(e) => e.target.style.borderColor = '#e2e8f0'} />
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>TIN / VAGST Number</label>
+                  <input type="text" value={formData.gst} placeholder="Enter TIN / VAGST No." onChange={(event) => setFormData((current) => ({ ...current, gst: event.target.value }))} style={{ padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.95rem', outline: 'none', transition: 'border-color 0.2s', width: '100%', boxSizing: 'border-box' }} onFocus={(e) => e.target.style.borderColor = 'var(--accent, #3b82f6)'} onBlur={(e) => e.target.style.borderColor = '#e2e8f0'} />
                 </div>
               </form>
             </div>
@@ -1949,7 +1949,7 @@ export default function CustomersPage() {
                   <div className="cust-detail-sidebar-fields">
                     {customerDetail && [
                       { label: "Email", val: customerDetail.email || "Not given" },
-                      { label: "GSTIN", val: customerDetail.gst || "-" },
+                      { label: "TIN / VAGST No.", val: customerDetail.gst || "-" },
                       { label: "Gender", val: customerDetail.gender ? customerDetail.gender.charAt(0).toUpperCase() + customerDetail.gender.slice(1) : "-" },
                       { label: "Birth Date", val: customerDetail.dateOfBirth ? formatCompactDate(customerDetail.dateOfBirth) : "Not given" },
                       { label: "Anniversary", val: customerDetail.anniversary ? formatCompactDate(customerDetail.anniversary) : "Not given" },
@@ -2027,7 +2027,7 @@ export default function CustomersPage() {
                             { label: "Name", val: customerDetail.name || "-" },
                             { label: "Phone", val: customerDetail.phone || "-" },
                             { label: "Email", val: customerDetail.email || "Not given yet!" },
-                            { label: "GSTIN", val: customerDetail.gst || "-" },
+                            { label: "TIN / VAGST No.", val: customerDetail.gst || "-" },
                             { label: "Gender", val: customerDetail.gender ? customerDetail.gender.charAt(0).toUpperCase() + customerDetail.gender.slice(1) : "-" },
                             { label: "Birth Date", val: customerDetail.dateOfBirth ? formatCompactDate(customerDetail.dateOfBirth) : "Not given yet!" },
                             { label: "Anniversary", val: customerDetail.anniversary ? formatCompactDate(customerDetail.anniversary) : "Not given yet!" },
@@ -2127,7 +2127,7 @@ export default function CustomersPage() {
 
                                   {inv.discountAmount > 0 && (
                                     <div>
-                                      Total Discount: {inv.discountAmount} ₹.
+                                      Total Discount: {inv.discountAmount} NZ$.
                                     </div>
                                   )}
 
@@ -2726,7 +2726,7 @@ export default function CustomersPage() {
                         />
                       </div>
                       <div className="form-group" style={{ margin: 0 }}>
-                        <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>Price (₹)</label>
+                        <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>Price (NZ$)</label>
                         <input
                           type="number"
                           placeholder="Enter Price"
@@ -3045,7 +3045,7 @@ export default function CustomersPage() {
                             }}
                           >
                             <div style={{ fontWeight: "bold", color: "#1e293b" }}>{gc.title}</div>
-                            <div style={{ fontSize: "0.75rem", color: "#64748b" }}>₹{gc.originalAmount}</div>
+                            <div style={{ fontSize: "0.75rem", color: "#64748b" }}>NZ${gc.originalAmount}</div>
                           </div>
                         ))}
                       {giftCards.filter(gc => gc.title && gc.title.toLowerCase().includes(giftCardSearch.toLowerCase())).length === 0 && (
@@ -3063,9 +3063,9 @@ export default function CustomersPage() {
             {/* Preview Card */}
             <div style={{ background: "#fdf4ff", border: "1px solid #fbcfe8", borderRadius: 8, padding: "16px", marginBottom: "24px", width: "300px" }}>
               <div style={{ color: "var(--accent, #3b82f6)", fontWeight: 800, fontSize: "0.85rem", marginBottom: "8px", textTransform: "uppercase" }}>
-                {giftCardForm.title || `${settings?.salonName || "SALON"} - GIFT CARD`}
+                {giftCardForm.title || `${settings?.salonName || "CAFE"} - GIFT CARD`}
               </div>
-              <div style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: "4px" }}>Fee: ₹ {giftCardForm.amount || "1000"}</div>
+              <div style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: "4px" }}>Fee: NZ$ {giftCardForm.amount || "1000"}</div>
               <div style={{ fontSize: "0.85rem", color: "#64748b" }}>Validity: {giftCardForm.validityDays || 30} Days</div>
             </div>
 
@@ -3232,7 +3232,7 @@ export default function CustomersPage() {
                             }}
                           >
                             <div style={{ fontWeight: "bold", color: "#1e293b" }}>{p.name}</div>
-                            <div style={{ fontSize: "0.75rem", color: "#64748b" }}>₹{p.price} | {p.validityDays} Days</div>
+                            <div style={{ fontSize: "0.75rem", color: "#64748b" }}>NZ${p.price} | {p.validityDays} Days</div>
                           </div>
                         ))}
                       {packagePlans.filter(p => p.name.toLowerCase().includes(packageSearch.toLowerCase())).length === 0 && (
@@ -3301,7 +3301,7 @@ export default function CustomersPage() {
                         <div style={{ fontWeight: 700, fontSize: "0.82rem", color: isSelected ? "#1e3a8a" : "#1e293b", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={p.name}>
                           {p.name}
                         </div>
-                        <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#2563eb", marginTop: "6px" }}>₹{p.price}</div>
+                        <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#2563eb", marginTop: "6px" }}>NZ${p.price}</div>
                         <div style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "2px" }}>{p.validityDays} Days Validity</div>
                       </div>
                     );
@@ -3678,7 +3678,7 @@ export default function CustomersPage() {
                     <FileText size={20} style={{ color: "#0284c7" }} />
                     <div>
                       <div style={{ fontWeight: 750, fontSize: "0.9rem", color: "#0369a1" }}>Invoice Generated</div>
-                      <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: 2 }}>{invoiceSuccessData.invoice.invoiceNumber} · ₹{Number(invoiceSuccessData.invoice.total || 0).toLocaleString("en-IN")}</div>
+                      <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: 2 }}>{invoiceSuccessData.invoice.invoiceNumber} · NZ${Number(invoiceSuccessData.invoice.total || 0).toLocaleString("en-NZ")}</div>
                     </div>
                     <div style={{ marginLeft: "auto", fontWeight: 700, fontSize: "0.75rem", padding: "4px 10px", borderRadius: 8, background: invoiceSuccessData.invoice.status === "PAID" ? "#e0f2fe" : "#fef9c3", color: invoiceSuccessData.invoice.status === "PAID" ? "#0369a1" : "#92400e" }}>{invoiceSuccessData.invoice.status}</div>
                   </div>

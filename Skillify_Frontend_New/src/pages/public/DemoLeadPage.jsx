@@ -38,7 +38,7 @@ export default function PublicDemoLeadPage() {
       meta.setAttribute("name", "description");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", "Request a live product demo for the salon ERP platform, including owner panel, staff permissions, POS, CRM, and reporting.");
+    meta.setAttribute("content", "Request a live product demo for the Cafe POS platform, including owner panel, staff permissions, POS, CRM, and reporting.");
     api.get("/public/settings").then((response) => {
       setSettings(response.data);
       setLoading(false);
@@ -69,15 +69,15 @@ export default function PublicDemoLeadPage() {
       <main className="public-main">
         <div className="demo-topbar">
           <Link to="/" className="brand-mark demo-brand-link">
-            <img src="/logo-skillify.svg" alt="Skillify" className="brand-logo" />
+            <img src="/alpha-group-logo.png" alt="Alpha Group" className="brand-logo" />
             <span className="brand-lockup">
               <strong>Skillify</strong>
-              <small>Salon ERP Platform</small>
+              <small>Cafe POS Platform</small>
             </span>
           </Link>
           <div className="demo-topbar-menu">
             <PublicMobileMenu
-              brand={{ label: "Skillify", sublabel: "Salon ERP Platform", logo: "/logo-skillify.svg", to: "/" }}
+              brand={{ label: "Alpha Group", sublabel: "Cafe POS Platform", logo: "/alpha-group-logo.png", to: "/" }}
               items={navItems}
               cta={{ label: "Request Demo", to: "/book-demo" }}
             />
@@ -86,9 +86,9 @@ export default function PublicDemoLeadPage() {
         <section className="demo-hero">
           <div className="demo-copy">
             <div className="eyebrow-pill">Request Demo</div>
-            <h1>Let&apos;s map your salon workflow into the platform.</h1>
+            <h1>Let&apos;s map your cafe workflow into the platform.</h1>
             <p>
-              Share your salon details and we will guide you through branches, users, roles, services,
+              Share your cafe details and we will guide you through branches, users, roles, services,
               customer management, billing, reports, and support controls in one focused session.
             </p>
             <div className="demo-visual-shell">
@@ -103,7 +103,7 @@ export default function PublicDemoLeadPage() {
             <div className="demo-proof-grid">
               <div className="trust-card">
                 <small>Best for</small>
-                <strong>Growing salon teams</strong>
+                <strong>Growing cafe teams</strong>
               </div>
               <div className="trust-card">
                 <small>Format</small>
@@ -121,7 +121,7 @@ export default function PublicDemoLeadPage() {
               />
             ) : (
             <form onSubmit={submit} className="demo-form">
-              <div className="section-chip">Tell us about your salon</div>
+              <div className="section-chip">Tell us about your cafe</div>
               <label>
               <span className="muted">Your full name</span>
               <input
@@ -144,10 +144,10 @@ export default function PublicDemoLeadPage() {
                 onChange={(event) => setForm({ ...form, phone: event.target.value })} />
             </label>
               <label>
-              <span className="muted">Salon / company name</span>
+              <span className="muted">Cafe / company name</span>
               <input
                 value={form.company}
-                placeholder="Salon / company name"
+                placeholder="Cafe / company name"
                 onChange={(event) => setForm({ ...form, company: event.target.value })} />
             </label>
               <textarea
@@ -185,7 +185,7 @@ export default function PublicDemoLeadPage() {
             <ul className="public-list">
               <li>How roles and permissions work across the same admin panel</li>
               <li>How POS, invoices, payments, and reports connect together</li>
-              <li>How Super Admin controls plans, features, and salon status</li>
+              <li>How Super Admin controls plans, features, and cafe status</li>
             </ul>
           </div>
           <div className="feature-panel cool">

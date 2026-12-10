@@ -7,7 +7,7 @@ export default function WebsiteEditorPage() {
   const { auth } = useAuth();
   const [config, setConfig] = useState({
     heroTitle: "Elevate Your Beauty Experience",
-    heroSubtitle: "Discover premium salon services and exclusive products curated just for you.",
+    heroSubtitle: "Discover premium cafe services and exclusive products curated just for you.",
     heroImage: ""
   });
   const [saving, setSaving] = useState(false);
@@ -22,7 +22,7 @@ export default function WebsiteEditorPage() {
       if (!active) return;
       setConfig({
         heroTitle: response.data?.heroTitle || "Elevate Your Beauty Experience",
-        heroSubtitle: response.data?.heroSubtitle || "Discover premium salon services and exclusive products curated just for you.",
+        heroSubtitle: response.data?.heroSubtitle || "Discover premium cafe services and exclusive products curated just for you.",
         heroImage: response.data?.heroImage || ""
       });
     }).catch((error) => {

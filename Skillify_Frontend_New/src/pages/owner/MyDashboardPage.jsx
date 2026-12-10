@@ -156,7 +156,7 @@ export default function MyDashboardPage() {
       return {
         valid: false,
         debug: { branchLat: lat, branchLng: lng, yourLat: coords.latitude, yourLng: coords.longitude, distance: Math.round(distance), radius, accuracy },
-        error: `You are ${Math.round(distance)}m from the salon (GPS accuracy: ~${accuracy}m). Allowed radius: ${radius}m. Please move closer to the salon.`
+        error: `You are ${Math.round(distance)}m from the cafe (GPS accuracy: ~${accuracy}m). Allowed radius: ${radius}m. Please move closer to the salon.`
       };
     }
     return { valid: true, distance, debug: { branchLat: lat, branchLng: lng, yourLat: coords.latitude, yourLng: coords.longitude, distance: Math.round(distance), radius, accuracy } };
@@ -422,7 +422,7 @@ export default function MyDashboardPage() {
             </div>
             <h3 className="flow-step-title">Verifying Geofence</h3>
             <p className="flow-step-subtitle">
-              {flow.busy ? "Fetching your GPS coordinates and checking salon radius..." : "Location verified. Opening camera..."}
+              {flow.busy ? "Fetching your GPS coordinates and checking cafe radius..." : "Location verified. Opening camera..."}
             </p>
           </div>
           {flow.busy && (

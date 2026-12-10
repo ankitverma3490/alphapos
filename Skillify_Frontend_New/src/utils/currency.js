@@ -1,8 +1,10 @@
 const LEGACY_CURRENCY_MAP = {
-  "₹": "INR",
-  "RS": "INR",
-  "RS.": "INR",
-  INR: "INR",
+  "NZ$": "NZD",
+  NZD: "NZD",
+  "₹": "NZD",
+  "RS": "NZD",
+  "RS.": "NZD",
+  INR: "NZD",
   PKR: "PKR",
   "₨": "PKR",
   "$": "USD",
@@ -17,7 +19,7 @@ const LEGACY_CURRENCY_MAP = {
 
 export const normalizeCurrencyCode = (value) => {
   const raw = String(value || "").trim().toUpperCase();
-  if (!raw) return "INR";
+  if (!raw) return "NZD";
   return LEGACY_CURRENCY_MAP[raw] || raw;
 };
 
@@ -37,13 +39,13 @@ export const getCurrencyMeta = (value) => {
       return { code, locale: "en-SA", symbol: "SAR" };
     case "PKR":
       return { code, locale: "en-PK", symbol: "₨" };
-    case "INR":
+    case "NZD":
     default:
-      return { code: "INR", locale: "en-IN", symbol: "₹" };
+      return { code: "NZD", locale: "en-NZ", symbol: "NZ$" };
   }
 };
 
-export const formatCurrency = (value, currencyCode = "INR", options = {}) => {
+export const formatCurrency = (value, currencyCode = "NZD", options = {}) => {
   const amount = Number(value || 0);
   const meta = getCurrencyMeta(currencyCode);
   const formatter = new Intl.NumberFormat(meta.locale, {
@@ -55,7 +57,7 @@ export const formatCurrency = (value, currencyCode = "INR", options = {}) => {
   return formatter.format(amount);
 };
 
-export const formatCurrencyNumber = (value, currencyCode = "INR", options = {}) => {
+export const formatCurrencyNumber = (value, currencyCode = "NZD", options = {}) => {
   const amount = Number(value || 0);
   const meta = getCurrencyMeta(currencyCode);
 
@@ -65,10 +67,10 @@ export const formatCurrencyNumber = (value, currencyCode = "INR", options = {}) 
   }).format(amount);
 };
 
-export const getCurrencySymbol = (currencyCode = "INR") => {
+export const getCurrencySymbol = (currencyCode = "NZD") => {
   const meta = getCurrencyMeta(currencyCode);
   return meta.symbol;
 };
 
-export const formatCurrencyWithLabel = (label, value, currencyCode = "INR", options = {}) =>
+export const formatCurrencyWithLabel = (label, value, currencyCode = "NZD", options = {}) =>
   `${label} ${formatCurrency(value, currencyCode, options)}`;

@@ -231,7 +231,7 @@ export const ensureSingleFaceInImage = async (source) => {
 
 export const compareFaceSources = async ({ enrollmentSource, liveSource }) => {
   if (!enrollmentSource) {
-    throw new Error("Attendance biometric is not configured by the salon owner yet.");
+    throw new Error("Attendance biometric is not configured by the cafe owner yet.");
   }
 
   let enrollmentDescriptor = null;
@@ -261,7 +261,7 @@ export const compareFaceSources = async ({ enrollmentSource, liveSource }) => {
 
 export const verifyFaceMatch = async ({ enrollmentImageUrl, liveImageBlob }) => {
   if (!enrollmentImageUrl) {
-    throw new Error("Attendance biometric is not configured by the salon owner yet.");
+    throw new Error("Attendance biometric is not configured by the cafe owner yet.");
   }
   return compareFaceSources({
     enrollmentSource: enrollmentImageUrl,

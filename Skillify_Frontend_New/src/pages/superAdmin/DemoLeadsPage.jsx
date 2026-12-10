@@ -9,7 +9,7 @@ import PageLoader from "../../components/PageLoader";
 const emptyDraft = {
   planId: "",
   salonName: "",
-  businessType: "Salon",
+  businessType: "Cafe",
   trialDays: 7,
   reviewNote: ""
 };
@@ -73,7 +73,7 @@ export default function DemoLeadsPage() {
     for (const row of rows) {
       map[row.id] = drafts[row.id] || {
         ...emptyDraft,
-        salonName: row.salon?.name || `${row.name.split(" ")[0] || row.name} Salon`,
+        salonName: row.salon?.name || `${row.name.split(" ")[0] || row.name} Cafe`,
         planId: plans[0]?.id || ""
       };
     }
@@ -97,7 +97,7 @@ export default function DemoLeadsPage() {
       const response = await api.post(`/super-admin/demo-leads/${leadId}/approve`, draftsById[leadId]);
       setFeedback({
         error: response.data.emailError ? `Demo approved but email delivery failed: ${response.data.emailError}` : "",
-        success: `Demo approved. Invite prepared for ${response.data.owner.email}. Salon ID: ${response.data.salon.id}`
+        success: `Demo approved. Invite prepared for ${response.data.owner.email}. Cafe ID: ${response.data.salon.id}`
       });
       await load();
     } catch (error) {
@@ -146,7 +146,7 @@ export default function DemoLeadsPage() {
         <div className="item-head">
           <div>
             <h1 style={{ marginTop: 0 }}>Demo Leads</h1>
-            <p style={{ marginBottom: 0 }}>Review inbound interest, approve trial salons, and keep invite workflows moving smoothly.</p>
+            <p style={{ marginBottom: 0 }}>Review inbound interest, approve trial cafes, and keep invite workflows moving smoothly.</p>
           </div>
           <div className="badge-row">
             <span className="badge">Leads {rows.length}</span>
@@ -208,10 +208,10 @@ export default function DemoLeadsPage() {
                     <td style={{ minWidth: 260 }}>
                       <div style={{ display: "grid", gap: 8 }}>
                         <label>
-              <span className="muted">Salon name</span>
+              <span className="muted">Cafe name</span>
               <input
                           value={draft.salonName}
-                          placeholder="Salon name"
+                          placeholder="Cafe name"
                           onChange={(event) => patchDraft(row.id, { salonName: event.target.value })}
                           disabled={row.status !== "PENDING"} />
             </label>

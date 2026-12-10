@@ -2441,7 +2441,7 @@ export default function PosPage() {
                   </label>
                   {totals.membershipWalletUsed > 0 && (
                     <div style={{ fontSize: "0.9rem", color: "#64748b", fontWeight: 600, marginTop: 8 }}>
-                      Payment done by: <span style={{ color: "#0f172a" }}>Membership ₹{totals.membershipWalletUsed.toFixed(0)}</span>
+                      Payment done by: <span style={{ color: "#0f172a" }}>Membership NZ${totals.membershipWalletUsed.toFixed(0)}</span>
                     </div>
                   )}
                 </div>
@@ -2497,7 +2497,7 @@ export default function PosPage() {
                   <input style={{ padding: "10px", border: "1px solid #e2e8f0", borderRadius: 6, width: "100%", boxSizing: "border-box", outline: "none", color: newGuestForm.anniversary ? "#0f172a" : "#94a3b8" }} type="date" max={new Date().toISOString().slice(0, 10)} value={newGuestForm.anniversary} onChange={e => setNewGuestForm(c => ({ ...c, anniversary: e.target.value }))} />
                 </div>
               </div>
-              <input style={{ padding: "10px", border: "1px solid #e2e8f0", borderRadius: 6, width: "100%", boxSizing: "border-box", outline: "none" }} placeholder="GST Number" value={newGuestForm.gst} onChange={e => setNewGuestForm(c => ({ ...c, gst: e.target.value }))} />
+              <input style={{ padding: "10px", border: "1px solid #e2e8f0", borderRadius: 6, width: "100%", boxSizing: "border-box", outline: "none" }} placeholder="TIN / VAGST No. (Optional)" value={newGuestForm.gst} onChange={e => setNewGuestForm(c => ({ ...c, gst: e.target.value }))} />
               <textarea style={{ padding: "10px", border: "1px solid #e2e8f0", borderRadius: 6, width: "100%", boxSizing: "border-box", outline: "none", minHeight: 60, resize: "vertical", fontFamily: "inherit" }} placeholder="Notes" value={newGuestForm.notes} onChange={e => setNewGuestForm(c => ({ ...c, notes: e.target.value }))} />
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                 <button type="button" style={{ flex: 1, padding: "10px", background: "#f1f5f9", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600, color: "#475569" }} onClick={() => setShowAddGuestModal(false)}>Cancel</button>
@@ -3068,11 +3068,11 @@ export default function PosPage() {
                     : Number(mem.discountValue || 0);
 
                   const dealText = isFixed
-                    ? `Pay ₹ ${price} and get ${Number(mem.walletValue || 0)}. Benefit: ₹ ${benefitAmt} Extra.`
-                    : `Pay ₹ ${price} and get ${benefitAmt}% Discount on services.`;
+                    ? `Pay NZ$ ${price} and get ${Number(mem.walletValue || 0)}. Benefit: NZ$ ${benefitAmt} Extra.`
+                    : `Pay NZ$ ${price} and get ${benefitAmt}% Discount on services.`;
 
                   const benefitLabel = isFixed
-                    ? `₹ ${benefitAmt} Extra`
+                    ? `NZ$ ${benefitAmt} Extra`
                     : `${benefitAmt}% Discount`;
 
                   return (
@@ -3118,7 +3118,7 @@ export default function PosPage() {
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, borderTop: "1px solid #f1f5f9", paddingTop: 8 }}>
                         <div style={{ fontSize: "0.85rem", color: "#334155" }}>
-                          <strong>Fee:</strong> ₹ {price}
+                          <strong>Fee:</strong> NZ$ {price}
                         </div>
                         <div style={{ fontSize: "0.85rem", color: "#334155" }}>
                           <strong>Validity:</strong> {validity} Days
@@ -3180,7 +3180,7 @@ export default function PosPage() {
                 <div className="pos-modal-payment-box" style={{ marginTop: 16 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
                     <div style={{ fontWeight: 700, color: "#0f172a" }}>Payment Split</div>
-                    <div style={{ fontWeight: 700, color: "#2563eb", fontSize: "1.1rem" }}>Total: ₹{memDraft.price || 0}</div>
+                    <div style={{ fontWeight: 700, color: "#2563eb", fontSize: "1.1rem" }}>Total: NZ${memDraft.price || 0}</div>
                   </div>
                   <div className="pos-modal-payment-grid">
                     <div style={{ flex: 1, minWidth: 100 }}>
@@ -3740,7 +3740,7 @@ export default function PosPage() {
                       <div style={{ fontSize: "0.9rem", color: "#475569" }}>Membership Type: <span style={{ fontWeight: 600, color: "#0f172a" }}>{membership.membershipPlan?.benefitType === "WALLET_VALUE" ? "Fixed" : "Discount"}</span></div>
                       <div style={{ fontSize: "0.9rem", color: "#475569" }}>Expiry Date: <span style={{ fontWeight: 600, color: "#0f172a" }}>{new Date(membership.endsAt).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}).replace(/ /g, '-')}</span></div>
                       <div style={{ fontSize: "0.9rem", color: "#475569" }}>Expires In: <span style={{ fontWeight: 600, color: "#0f172a" }}>{daysLeft} days</span></div>
-                      <div style={{ fontSize: "0.9rem", color: "#475569" }}>Balance Amount: <span style={{ fontWeight: 600, color: "#0f172a" }}>₹ {Number(membership.remainingWalletValue || 0)}</span></div>
+                      <div style={{ fontSize: "0.9rem", color: "#475569" }}>Balance Amount: <span style={{ fontWeight: 600, color: "#0f172a" }}>NZ$ {Number(membership.remainingWalletValue || 0)}</span></div>
                       
                       <button type="button" onClick={() => !isSelected && selectMembershipForApply(membership)} style={{ marginTop: 12, padding: "10px", background: isSelected ? "#fff" : "var(--button-bg-solid, #3b82f6)", color: isSelected ? "#0f172a" : "#fff", border: isSelected ? "1px solid #e2e8f0" : "none", borderRadius: 6, fontWeight: 600, cursor: isSelected ? "default" : "pointer", boxShadow: isSelected ? "none" : "0 4px 6px -1px rgba(59, 130, 246, 0.3)" }}>{isSelected ? "Selected" : "Select"}</button>
                     </div>

@@ -112,7 +112,7 @@ export default function InvoicesPage() {
     }
     const balanceAmt = Number(selectedInvoice?.balanceAmount || 0);
     if (balanceAmt > 0 && amt > balanceAmt + 0.01) {
-      setStatus({ error: `Payment amount (₹${amt}) exceeds balance due (₹${balanceAmt}). Please check the amount.`, success: "" });
+      setStatus({ error: `Payment amount (NZ$${amt}) exceeds balance due (NZ$${balanceAmt}). Please check the amount.`, success: "" });
       return;
     }
     try {
@@ -250,7 +250,7 @@ export default function InvoicesPage() {
                     <div style={{ color: '#64748b', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       <span style={{ fontWeight: '600', color: '#334155', overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.customer?.name || "Walk-in"}</span>
                       <span>•</span>
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.branch?.name || "Main salon"}</span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{row.branch?.name || "Main cafe"}</span>
                     </div>
                   </div>
                   <span className={`badge badge-${String(row.status).toLowerCase()}`} style={{ fontSize: '0.72rem', padding: '4px 10px', borderRadius: '20px', fontWeight: '700', letterSpacing: '0.5px', whiteSpace: 'nowrap', flexShrink: 0 }}>{row.status}</span>
@@ -259,12 +259,12 @@ export default function InvoicesPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#f8fafc', padding: '10px 14px', borderRadius: '10px', marginBottom: '14px', border: '1px solid #f1f5f9' }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Total Amount</span>
-                    <span style={{ fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>₹{String(row.total)}</span>
+                    <span style={{ fontSize: '1.05rem', fontWeight: '800', color: '#0f172a' }}>NZ${String(row.total)}</span>
                   </div>
                   <div style={{ width: '1px', height: '28px', backgroundColor: '#cbd5e1' }}></div>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', fontWeight: '700', letterSpacing: '0.5px' }}>Amount Paid</span>
-                    <span style={{ fontSize: '1.05rem', fontWeight: '800', color: row.paidAmount < row.total ? '#eab308' : '#10b981' }}>₹{String(row.paidAmount)}</span>
+                    <span style={{ fontSize: '1.05rem', fontWeight: '800', color: row.paidAmount < row.total ? '#eab308' : '#10b981' }}>NZ${String(row.paidAmount)}</span>
                   </div>
                 </div>
 
@@ -360,7 +360,7 @@ export default function InvoicesPage() {
                 <div className="invoice-payment-container no-print">
                   <h4 style={{ marginTop: 0, fontSize: '1.15rem', color: '#0f172a', marginBottom: '8px' }}>Record Payment</h4>
                   <div style={{ fontSize: "0.88rem", color: "#64748b", marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-                    Outstanding Balance: <strong style={{ color: "#dc2626", fontSize: '1.05rem' }}>₹{String(selectedInvoice.balanceAmount)}</strong>
+                    Outstanding Balance: <strong style={{ color: "#dc2626", fontSize: '1.05rem' }}>NZ${String(selectedInvoice.balanceAmount)}</strong>
                   </div>
                   <div className="invoice-payment-grid">
                     <div>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
 export default function ProductDetailPage() {
-  const { salon, addToCart } = useOutletContext();
+  const { cafe, addToCart } = useOutletContext();
   const { id } = useParams();
   const [qty, setQty] = useState(1);
 
@@ -43,7 +43,7 @@ export default function ProductDetailPage() {
           <div className="sf-product-highlights">
             <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem', fontFamily: 'var(--sf-font-serif)', color: 'var(--sf-primary)' }}>What to Expect</h3>
             <ul className="sf-checklist">
-              <li>Premium consultation with an expert stylist</li>
+              <li>Freshly prepared by our expert baristas</li>
               <li>Use of industry-leading, high-end products</li>
               <li>Relaxing hot towel finish and massage</li>
             </ul>

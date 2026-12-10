@@ -82,7 +82,7 @@ export default function OwnerDashboard() {
   const totalStockPages = Math.ceil(lowStockItems.length / stockPerPage);
   const currentStockItems = lowStockItems.slice((stockPage - 1) * stockPerPage, stockPage * stockPerPage);
 
-  const formatMoney = (val) => Number(val || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const formatMoney = (val) => Number(val || 0).toLocaleString('en-NZ', { style: 'currency', currency: 'NZD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
   const stats = [
     { label: "Today Sales", value: formatMoney(data.todaySales), icon: TrendingUp, color: "#10b981", bg: "#ecfdf5" },
@@ -99,7 +99,7 @@ export default function OwnerDashboard() {
       <div className="dashboard-hero" style={{ marginBottom: 32, background: "linear-gradient(135deg, #1e293b, #0f172a)", borderRadius: 24, color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "center", boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)", flexWrap: "wrap", gap: 20 }}>
         <div>
           <h1 style={{ marginTop: 0, fontSize: "2.5rem", letterSpacing: "-0.03em", color: "#f8fafc", marginBottom: 8 }}>Dashboard Overview</h1>
-          <p style={{ margin: 0, fontSize: "1.05rem", color: "#94a3b8", maxWidth: 500, lineHeight: 1.5 }}>Track daily salon operations, revenue snapshots, and team activity from your unified admin panel.</p>
+          <p style={{ margin: 0, fontSize: "1.05rem", color: "#94a3b8", maxWidth: 500, lineHeight: 1.5 }}>Track daily cafe operations, revenue snapshots, and team activity from your unified admin panel.</p>
         </div>
         <div style={{ background: "rgba(255,255,255,0.1)", padding: "12px 24px", borderRadius: 16, border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(10px)", display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 10px #10b981" }}></div>
@@ -245,7 +245,7 @@ export default function OwnerDashboard() {
                 <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: 4, display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   <Users size={13} style={{ flexShrink: 0 }} /> <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{invoice.customer?.name || "Walk-in"}</span>
                   <span style={{ color: "#cbd5e1" }}>|</span>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{invoice.branch?.name || "Main salon"}</span>
+                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{invoice.branch?.name || "Main cafe"}</span>
                 </div>
               </div>
               <div className="dashboard-item-badge" style={{ background: "#f8fafc", color: "var(--accent)", fontSize: "0.95rem", fontWeight: 800, borderRadius: 8, border: "1px solid #e2e8f0", whiteSpace: "nowrap", flexShrink: 0 }}>

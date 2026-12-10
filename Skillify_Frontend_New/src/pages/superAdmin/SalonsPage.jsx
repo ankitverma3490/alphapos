@@ -6,7 +6,7 @@ import PageLoader from "../../components/PageLoader";
 import IndianPhoneInput from "../../components/IndianPhoneInput";
 
 
-const businessTypes = ["Salon", "Spa", "Beauty Clinic", "Nail Studio", "Tattoo Studio", "Pet Grooming", "Wellness Center"];
+const businessTypes = ["Cafe", "Spa", "Beauty Clinic", "Nail Studio", "Tattoo Studio", "Pet Grooming", "Wellness Center"];
 const featureFlagKeys = [
   "pos",
   "appointments",
@@ -56,7 +56,7 @@ const defaultFlags = {
 const emptyForm = {
   name: "",
   slug: "",
-  businessType: "Salon",
+  businessType: "Cafe",
   email: "",
   phone: "",
   address: "",
@@ -82,7 +82,7 @@ const formatApiError = (error, fallback) => {
 };
 
 export default function SalonsPage() {
-  const [salons, setSalons] = useState([]);
+  const [cafes, setSalons] = useState([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedSalon, setSelectedSalon] = useState(null);
@@ -144,15 +144,15 @@ export default function SalonsPage() {
       };
       if (editingId) {
         await api.patch(`/super-admin/salons/${editingId}`, payload);
-        setStatus({ error: "", success: "Salon updated." });
+        setStatus({ error: "", success: "Cafe updated." });
       } else {
         await api.post("/super-admin/salons", payload);
-        setStatus({ error: "", success: "Salon created." });
+        setStatus({ error: "", success: "Cafe created." });
       }
       resetForm();
       await load();
     } catch (error) {
-      setStatus({ error: formatApiError(error, "Could not save salon"), success: "" });
+      setStatus({ error: formatApiError(error, "Could not save cafe"), success: "" });
     }
   };
 
@@ -166,12 +166,12 @@ export default function SalonsPage() {
     }
   };
 
-  const startEdit = (salon) => {
+  const startEdit = (cafe) => {
     setEditingId(salon.id);
     setForm({
       name: salon.name || "",
       slug: salon.slug || "",
-      businessType: salon.businessType || "Salon",
+      businessType: salon.businessType || "Cafe",
       email: salon.email || "",
       phone: salon.phone || "",
       address: salon.address || "",
@@ -215,7 +215,7 @@ export default function SalonsPage() {
       <div className="hero-card" style={{ padding: 24, marginBottom: 20 }}>
         <div className="item-head">
           <div>
-            <h1 style={{ marginTop: 0 }}>Salons</h1>
+            <h1 style={{ marginTop: 0 }}>Cafes</h1>
             <p style={{ marginBottom: 0 }}>Create, activate, suspend, and inspect every tenant from one control surface.</p>
           </div>
           <div className="badge-row">
@@ -226,7 +226,7 @@ export default function SalonsPage() {
       </div>
       <div className="panel-card" style={{ marginBottom: 18 }}>
         <div className="form-grid">
-          <input value={query} placeholder="Search salon, slug, email, phone, city, or country" onChange={(event) => setQuery(event.target.value)} />
+          <input value={query} placeholder="Search cafe, slug, email, phone, city, or country" onChange={(event) => setQuery(event.target.value)} />
           <CustomDropdown value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
             <option value="">All statuses</option>
             <option value="ACTIVE">Active</option>
@@ -240,9 +240,9 @@ export default function SalonsPage() {
       </div>
       <div className="two-col">
         <div className="panel-card">
-          <h3>{editingId ? "Update Salon" : "Create Salon"}</h3>
+          <h3>{editingId ? "Update Cafe" : "Create Cafe"}</h3>
           <form onSubmit={createOrUpdateSalon} className="form-grid">
-            <input placeholder="Salon name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+            <input placeholder="Cafe name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
             <input placeholder="Slug" value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} />
             <CustomDropdown value={form.businessType} onChange={(event) => setForm({ ...form, businessType: event.target.value })}>
               {businessTypes.map((item) => <option key={item} value={item}>{item}</option>)}
@@ -280,7 +280,7 @@ export default function SalonsPage() {
               </div>
             </div>
             <div className="form-actions" style={{ gridColumn: "1 / -1" }}>
-              <button>{editingId ? "Save Salon" : "Create Salon"}</button>
+              <button>{editingId ? "Save Cafe" : "Create Cafe"}</button>
               {editingId && <button type="button" className="secondary-button" onClick={resetForm}>Cancel Edit</button>}
             </div>
           </form>
@@ -291,29 +291,29 @@ export default function SalonsPage() {
         <div className="panel-card">
           <div className="section-heading">
             <h3>Tenant Directory</h3>
-            <span className="badge">{salons.length} salons</span>
+            <span className="badge">{salons.length} cafes</span>
           </div>
           <div className="list-stack">
             {loading ? (
               <PageLoader
                 compact
-                title="Loading salon directory"
+                title="Loading cafe directory"
                 message="Pulling tenant status, locations, and plan assignments."
               />
             ) : salons.length ? (
-              salons.map((salon) => (
+              salons.map((cafe) => (
                 <div key={salon.id} className="list-item">
                   <div className="item-head">
                     <div>
                       <strong>{salon.name}</strong>
-                      <div className="item-meta">{salon.businessType || "Salon"} | {salon.city || "-"}, {salon.country || "-"}</div>
+                      <div className="item-meta">{salon.businessType || "Cafe"} | {salon.city || "-"}, {salon.country || "-"}</div>
                       <div className="item-meta">{salon.status}</div>
                     </div>
                     <span className="badge">{salon.subscriptions?.[0]?.plan?.name || "No plan"}</span>
                   </div>
                   <div className="inline-actions" style={{ marginTop: 10 }}>
                     <button type="button" className="secondary-button" onClick={() => openDetail(salon.id)}>View Detail</button>
-                    <button type="button" className="secondary-button" onClick={() => startEdit(salon)}>Edit</button>
+                    <button type="button" className="secondary-button" onClick={() => startEdit(cafe)}>Edit</button>
                     <button type="button" onClick={() => updateStatus(salon.id, "ACTIVE")}>Activate</button>
                     <button type="button" className="danger-button" onClick={() => updateStatus(salon.id, "SUSPENDED")}>Suspend</button>
                   </div>
@@ -321,7 +321,7 @@ export default function SalonsPage() {
               ))
             ) : (
               <EmptyState
-                title="No salons found"
+                title="No cafes found"
                 message="Try broadening your search or create the first tenant from the form on the left."
               />
             )}
@@ -330,17 +330,17 @@ export default function SalonsPage() {
       </div>
 
       <div className="panel-card" style={{ marginTop: 18 }}>
-        <h3>Salon Detail</h3>
+        <h3>Cafe Detail</h3>
         {!selectedSalon && !detailLoading && (
           <EmptyState
-            title="Pick a salon to inspect"
+            title="Pick a cafe to inspect"
             message="Owner users, subscriptions, feature access, and usage relationships will appear here."
           />
         )}
         {detailLoading && (
           <PageLoader
             compact
-            title="Loading salon detail"
+            title="Loading cafe detail"
             message="Preparing owner, subscription, and feature access details."
           />
         )}
@@ -349,7 +349,7 @@ export default function SalonsPage() {
             <div className="item-head">
               <div>
                 <p><strong>{selectedSalon.name}</strong></p>
-                <p>{selectedSalon.businessType || "Salon"} | {selectedSalon.status}</p>
+                <p>{selectedSalon.businessType || "Cafe"} | {selectedSalon.status}</p>
                 <p>{selectedSalon.email || "-"} | {selectedSalon.phone || "-"}</p>
                 <p>{selectedSalon.address || "-"}</p>
                 <p>{selectedSalon.city || "-"}, {selectedSalon.country || "-"} | {selectedSalon.timezone || "-"}</p>
@@ -372,7 +372,7 @@ export default function SalonsPage() {
               <div key={item.id} style={{ padding: "8px 0", borderTop: "1px solid #e2e8f0" }}>
                 {item.user.name} - {item.salonRole} - Login {item.user.isActive ? "Active" : "Inactive"}
               </div>
-            )) : <EmptyState title="No linked salon users" message="Owner and staff accounts will appear here once assigned." />}
+            )) : <EmptyState title="No linked cafe users" message="Owner and staff accounts will appear here once assigned." />}
             <h4>Subscriptions</h4>
             {selectedSalon.subscriptions.length ? selectedSalon.subscriptions.map((subscription) => (
               <div key={subscription.id} style={{ padding: "8px 0", borderTop: "1px solid #e2e8f0" }}>

@@ -50,11 +50,11 @@ export default function LoginPage() {
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 6, background: "linear-gradient(90deg, #3b82f6, #0ea5e9)" }}></div>
 
         <div style={{ marginBottom: 28 }}>
-          <img src="/skillify-logo.png" alt="Skillify ERP" style={{ height: 42, objectFit: "contain" }} />
+          <img src="/alpha-group-logo.png" alt="Alpha Group Cafe POS" style={{ height: 42, objectFit: "contain" }} />
         </div>
         
         <h1 style={{ margin: "0 0 8px 0", fontSize: 26, fontWeight: 700, color: "#0f172a", letterSpacing: "-0.02em" }}>Welcome back</h1>
-        <p style={{ margin: "0 0 32px 0", fontSize: 14, color: "#64748b" }}>Sign in to your salon workspace</p>
+        <p style={{ margin: "0 0 32px 0", fontSize: 14, color: "#64748b" }}>Sign in to your cafe workspace</p>
 
         {isSubmitting ? (
           <PageLoader title="Authenticating" message="Verifying your credentials and preparing your dashboard..." />

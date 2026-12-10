@@ -101,8 +101,8 @@ export default function SuperAdminSupportTicketsPage() {
       <div className="panel-card" style={{ marginBottom: 18 }}>
         <div className="form-grid">
           <label>
-              <span className="muted">Search title, description, category, or salon</span>
-              <input value={filters.q} placeholder="Search title, description, category, or salon" onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))} />
+              <span className="muted">Search title, description, category, or cafe</span>
+              <input value={filters.q} placeholder="Search title, description, category, or cafe" onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))} />
             </label>
           <label>
               <span className="muted">Statuses</span>
@@ -143,7 +143,7 @@ export default function SuperAdminSupportTicketsPage() {
               <div className="item-head">
                 <div>
                   <strong>{row.title}</strong> - {row.priority} - {row.status}
-                  <div className="item-meta">Salon: {row.salon?.name || "Global"} | Category: {row.category || "General"}</div>
+                  <div className="item-meta">Cafe: {row.salon?.name || "Global"} | Category: {row.category || "General"}</div>
                 </div>
                 <span className="badge">{new Date(row.updatedAt).toLocaleString()}</span>
               </div>
@@ -200,7 +200,7 @@ export default function SuperAdminSupportTicketsPage() {
                   <textarea
                     rows="3"
                     value={replyDrafts[row.id] || ""}
-                    placeholder="Reply back to salon"
+                    placeholder="Reply back to cafe"
                     onChange={(event) => setReplyDrafts((current) => ({ ...current, [row.id]: event.target.value }))}
                   />
                   <label>
@@ -222,7 +222,7 @@ export default function SuperAdminSupportTicketsPage() {
         }) : (
           <EmptyState
             title="No support tickets yet"
-            message="Platform-wide support requests will appear here as soon as salons start creating them."
+            message="Platform-wide support requests will appear here as soon as cafes start creating them."
           />
         )}
       </div>

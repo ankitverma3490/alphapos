@@ -118,7 +118,7 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
           <span /><span /><span />
         </button>
         <div className="sidebar-mobile-brand">
-          {/* <img src="/skillify-logo.png" alt="Skillify" height={26} /> */}
+          {/* <img src="/alpha-group-logo.png" alt="Alpha Group" height={26} /> */}
         </div>
       </div>
 
@@ -135,7 +135,7 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
         {/* Brand Row */}
         <div className="sidebar-brand-row">
           <div className="sidebar-brand-inner">
-            <img src="/skillify-logo.png" alt="Skillify" className="sidebar-logo" />
+            <img src="/alpha-group-logo.png" alt="Alpha Group" className="sidebar-logo" />
           </div>
           <button
             type="button"

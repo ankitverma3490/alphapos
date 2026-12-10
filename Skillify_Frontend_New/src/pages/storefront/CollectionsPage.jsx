@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from "react-router-dom";
 
 export default function CollectionsPage() {
-  const { salon } = useOutletContext();
+  const { cafe } = useOutletContext();
 
   const collections = [
     { id: 1, name: "Hair Styling & Cutting", img: "https://images.unsplash.com/photo-1595476108010-b4d1f10d5e43?q=80&w=800&auto=format&fit=crop", count: 12 },

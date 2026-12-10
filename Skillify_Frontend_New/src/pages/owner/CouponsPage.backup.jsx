@@ -419,7 +419,7 @@ export default function CouponsPage() {
                       className={`cpn-radio-option ${couponForm.discountType === "FIXED" ? "active" : ""}`}
                       onClick={() => setCouponForm({ ...couponForm, discountType: "FIXED" })}
                     >
-                      ₹ Fixed
+                      NZ$ Fixed
                     </div>
                     <div 
                       className={`cpn-radio-option ${couponForm.discountType === "PERCENT" ? "active" : ""}`}
@@ -437,7 +437,7 @@ export default function CouponsPage() {
                 </div>
                 
                 <label>
-                  <span className="cpn-label">Benefit Value {couponForm.discountType === "FIXED" ? "(₹)" : "(%)"}</span>
+                  <span className="cpn-label">Benefit Value {couponForm.discountType === "FIXED" ? "(NZ$)" : "(%)"}</span>
                   <input 
                     type="number" 
                     min="0" 
@@ -464,7 +464,7 @@ export default function CouponsPage() {
 
               <div className="coupons-form-grid-2">
                 <label>
-                  <span className="cpn-label">Min. Bill Amount (₹)</span>
+                  <span className="cpn-label">Min. Bill Amount (NZ$)</span>
                   <input 
                     type="number" 
                     min="0" 
@@ -577,7 +577,7 @@ export default function CouponsPage() {
                   <input className="cpn-input" placeholder="e.g. Birthday Voucher" required value={giftCardForm.title} onChange={(e) => setGiftCardForm({ ...giftCardForm, title: e.target.value })} />
                 </label>
                 <label>
-                  <span className="cpn-label">Amount (₹)</span>
+                  <span className="cpn-label">Amount (NZ$)</span>
                   <input className="cpn-input" type="number" min="1" placeholder="e.g. 1000" required value={giftCardForm.originalAmount} onChange={(e) => setGiftCardForm({ ...giftCardForm, originalAmount: e.target.value })} />
                 </label>
                 <label>
@@ -628,7 +628,7 @@ export default function CouponsPage() {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, padding: "8px 0", borderTop: `1px solid ${gc.isActive ? "rgba(255,255,255,0.2)" : "#e2e8f0"}` }}>
                     <div>
                       <div style={{ fontSize: 11, opacity: 0.7 }}>Balance</div>
-                      <div style={{ fontSize: 20, fontWeight: 700 }}>₹{balance.toFixed(0)} <span style={{ fontSize: 12, opacity: 0.6 }}>/ ₹{original.toFixed(0)}</span></div>
+                      <div style={{ fontSize: 20, fontWeight: 700 }}>NZ${balance.toFixed(0)} <span style={{ fontSize: 12, opacity: 0.6 }}>/ NZ${original.toFixed(0)}</span></div>
                     </div>
                     {daysLeft !== null && (
                       <div style={{ textAlign: "right" }}>
@@ -651,7 +651,7 @@ export default function CouponsPage() {
               );
             })}
           </div>
-          {!filteredGiftCards.length && <EmptyState title="No gift cards found" message={gcSearch ? "No gift cards match your search." : "Create a gift card to issue vouchers for salon credit."} />}
+          {!filteredGiftCards.length && <EmptyState title="No gift cards found" message={gcSearch ? "No gift cards match your search." : "Create a gift card to issue vouchers for cafe credit."} />}
         </div>
       )}
 
@@ -659,13 +659,13 @@ export default function CouponsPage() {
         <div className="panel-card">
           <h3>Promotion Reports</h3>
           <div className="badge-row" style={{ marginBottom: 16 }}>
-            <span className="badge">Coupon Savings ₹{reports.totalSavings || 0}</span>
+            <span className="badge">Coupon Savings NZ${reports.totalSavings || 0}</span>
           </div>
           <div className="list-stack">
             {(reports.redemptions || []).map((row) => (
               <div key={row.id} className="list-item">
                 <strong>{row.coupon?.code || "-"}</strong>
-                <div className="item-meta">Saved ₹{row.amountSaved}</div>
+                <div className="item-meta">Saved NZ${row.amountSaved}</div>
               </div>
             ))}
             {!reports.redemptions?.length && <EmptyState title="No promotion redemptions yet" message="Savings and gift card usage will appear here once customers begin using promotions." />}

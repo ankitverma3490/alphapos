@@ -179,7 +179,7 @@ export default function ServicesPage() {
               ))}
             </CustomDropdown>
             <CustomDropdown value={form.branchId} onChange={(event) => setForm({ ...form, branchId: event.target.value })}>
-              <option value="">All branches / salon wide</option>
+              <option value="">All branches / cafe wide</option>
               {branches.map((branch) => (
                 <option key={branch.id} value={branch.id}>{branch.name}</option>
               ))}

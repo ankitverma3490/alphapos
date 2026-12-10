@@ -89,7 +89,7 @@ export async function dispatchWhatsAppTemplate({ salonId, branchId, to, template
     // Resolve standard variables
     const variables = await resolveTemplateContext(salonId, contextPayload);
     const customerName = variables.customer_name || variables.customerName || variables.name || "Valued Customer";
-    const salonName = variables.salon_name || variables.salonName || "Styluxe Unisex Salon Alwal";
+    const salonName = variables.salon_name || variables.salonName || "Alpha Group Cafe";
     const apptDateTime = variables.appointment_date_time || variables.appointmentDateTime || "your scheduled time";
 
     // Clean numeric price formatting
@@ -130,7 +130,7 @@ export async function dispatchWhatsAppTemplate({ salonId, branchId, to, template
       parameters = [
         { type: "text", text: customerName },
         { type: "text", text: salonName },
-        { type: "text", text: "₹" },
+        { type: "text", text: "NZ$" },
         { type: "text", text: invoiceAmount },
         { type: "text", text: apptDateTime }
       ];

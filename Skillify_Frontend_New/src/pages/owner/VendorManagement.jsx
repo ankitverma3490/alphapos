@@ -409,7 +409,7 @@ export default function VendorManagement({ branches = [], formatMoney }) {
                 />
 
                 <TextInput label="Email" required type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} placeholder="Email Address" />
-                <TextInput label="GST Number" value={form.gstNumber} onChange={(v) => setForm({ ...form, gstNumber: v })} placeholder="e.g. 22AAAAA0000A1Z5" />
+                <TextInput label="TIN / VAGST Number" value={form.gstNumber} onChange={(v) => setForm({ ...form, gstNumber: v })} placeholder="e.g. Samoa TIN / VAGST No." />
 
                 <div style={{ ...formGroupStyle, gridColumn: "1 / -1" }}>
                   <label style={labelStyle}>Address <span style={{ color: "#ef4444" }}>*</span></label>
@@ -425,7 +425,7 @@ export default function VendorManagement({ branches = [], formatMoney }) {
                 <div style={formGroupStyle}>
                   <label style={labelStyle}>Branch</label>
                   <CustomDropdown value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })} style={inputStyle}>
-                    <option value="">Salon wide</option>
+                    <option value="">Cafe wide</option>
                     {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
                   </CustomDropdown>
                 </div>

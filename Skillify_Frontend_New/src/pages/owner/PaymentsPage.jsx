@@ -180,7 +180,7 @@ export default function PaymentsPage() {
                 <tr key={row.id}>
                   <td>{row.invoice?.invoiceNumber}</td>
                   <td>{row.invoice?.customer?.name || "Walk-in"}</td>
-                  <td>{row.invoice?.branch?.name || "Main salon"}</td>
+                  <td>{row.invoice?.branch?.name || "Main cafe"}</td>
                   <td>{row.mode}</td>
                   <td>{row.type}</td>
                   <td>{Number(row.amount || 0).toFixed(2)}</td>

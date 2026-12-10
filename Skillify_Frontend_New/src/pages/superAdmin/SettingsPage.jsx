@@ -11,8 +11,8 @@ export default function SuperAdminSettingsPage() {
     systemName: "",
     maintenanceMode: false,
     taxLabel: "Tax",
-    defaultCurrency: "INR",
-    currencyOptions: "INR, USD, AED",
+    defaultCurrency: "NZD",
+    currencyOptions: "NZD, USD, AED",
     defaultCountry: "",
     defaultCity: "",
     defaultTimezone: "",
@@ -41,8 +41,8 @@ export default function SuperAdminSettingsPage() {
         systemName: response.data?.systemName || "",
         maintenanceMode: Boolean(response.data?.maintenanceMode),
         taxLabel: response.data?.taxLabel || "Tax",
-        defaultCurrency: response.data?.defaultCurrency || "INR",
-        currencyOptions: Array.isArray(response.data?.currencyOptions) ? response.data.currencyOptions.join(", ") : response.data?.currencyOptions || "INR, USD, AED",
+        defaultCurrency: response.data?.defaultCurrency || "NZD",
+        currencyOptions: Array.isArray(response.data?.currencyOptions) ? response.data.currencyOptions.join(", ") : response.data?.currencyOptions || "NZD, USD, AED",
         defaultCountry: response.data?.defaultCountry || "",
         defaultCity: response.data?.defaultCity || "",
         defaultTimezone: response.data?.defaultTimezone || "",
@@ -117,7 +117,7 @@ export default function SuperAdminSettingsPage() {
             <p style={{ marginBottom: 0 }}>Control public defaults, provider references, maintenance mode, and system-wide communication settings.</p>
           </div>
           <div className="badge-row">
-            <span className="badge">Currency {form.defaultCurrency || "INR"}</span>
+            <span className="badge">Currency {form.defaultCurrency || "NZD"}</span>
             <span className="badge">{form.maintenanceMode ? "Maintenance On" : "Live Platform"}</span>
           </div>
         </div>

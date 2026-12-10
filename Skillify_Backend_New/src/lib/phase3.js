@@ -585,7 +585,7 @@ export const convertOrderToInvoice = async ({ salonId, orderId, actorUser }) => 
 
 const templateFallbacks = {
   customer_name: "Customer",
-  salon_name: "Styluxe Unisex Salon Alwal",
+  salon_name: "Alpha Group Cafe",
   appointment_date_time: "your scheduled time",
   invoice_amount: "0.00",
   membership_expiry: "soon",
@@ -617,18 +617,18 @@ export const resolveTemplateContext = async (salonId, context = {}) => {
   const salonTimezone = salonSetting?.advancedSettings?.genericSettings?.timezone || "Asia/Kolkata";
   const formatInTimezone = (date, options) => {
     try {
-      return new Date(date).toLocaleString("en-IN", { timeZone: salonTimezone, ...options });
+      return new Date(date).toLocaleString("en-NZ", { timeZone: salonTimezone, ...options });
     } catch {
-      return new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...options });
+      return new Date(date).toLocaleString("en-NZ", { timeZone: "Pacific/Apia", ...options });
     }
   };
 
   const resolvedCustomer = customer || appointment?.customer || invoice?.customer || order?.customer || membership?.customer || pack?.customer || null;
   const resolvedBranch = invoice?.branch || appointment?.branch || order?.branch || null;
-  const resolvedSalonName = resolvedBranch?.name || salon?.name || "Styluxe Unisex Salon";
+  const resolvedSalonName = resolvedBranch?.name || salon?.name || "Alpha Group Cafe";
 
-  const currencyCode = salon?.currency || salonSetting?.advancedSettings?.genericSettings?.currency || "INR";
-  const CURRENCY_SYMBOLS = { INR: "₹", PKR: "Rs.", USD: "$", EUR: "€", GBP: "£", AED: "AED ", SAR: "SAR " };
+  const currencyCode = salon?.currency || salonSetting?.advancedSettings?.genericSettings?.currency || "NZD";
+  const CURRENCY_SYMBOLS = { NZD: "NZ$", INR: "₹", PKR: "Rs.", USD: "$", EUR: "€", GBP: "£", AED: "AED ", SAR: "SAR " };
   const currencySymbol = CURRENCY_SYMBOLS[currencyCode.toUpperCase()] || `${currencyCode} `;
 
   const resolvedDate = appointment?.startAt || invoice?.appointment?.startAt || invoice?.completedAt || invoice?.createdAt || (context.appointmentDateTime ? new Date(context.appointmentDateTime) : new Date());

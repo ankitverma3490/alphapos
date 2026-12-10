@@ -3,7 +3,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import { api } from "../../api/client";
 
 export default function HomePage() {
-  const { salon } = useOutletContext();
+  const { cafe } = useOutletContext();
   const [services, setServices] = useState([]);
   const [categories, setCategories] = useState([]);
   const categoryRollerRef = useRef(null);
@@ -16,9 +16,9 @@ export default function HomePage() {
   };
 
   // In a real app, config comes from the website editor payload
-  const config = salon?.websiteConfig || {
+  const config = cafe?.websiteConfig || {
     heroTitle: "Elevate Your Beauty Experience",
-    heroSubtitle: "Discover premium salon services and exclusive products curated just for you.",
+    heroSubtitle: "Discover premium cafe services and exclusive products curated just for you.",
     heroImage: "https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=1600&auto=format&fit=crop"
   };
 
@@ -45,7 +45,7 @@ export default function HomePage() {
         </div>
         <div className="sf-hero-visual">
           {config.heroImage ? (
-            <img src={config.heroImage} alt="Salon Hero" />
+            <img src={config.heroImage} alt="Cafe Hero" />
           ) : (
             <div className="sf-placeholder-img">Image</div>
           )}
@@ -142,7 +142,7 @@ export default function HomePage() {
         </div>
         <div className="sf-features-split">
           <div className="sf-features-image">
-            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop&sig=100" alt="Premium Salon" />
+            <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop&sig=100" alt="Premium Cafe" />
             <div className="sf-features-image-badge">
               <span className="sf-features-badge-number">10+</span>
               <span className="sf-features-badge-text">Years of Excellence</span>
@@ -159,7 +159,7 @@ export default function HomePage() {
             <div className="sf-feature-item">
               <span className="sf-feature-number">02</span>
               <div>
-                <h3 className="sf-feature-title">Expert Stylists</h3>
+                <h3 className="sf-feature-title">Expert Baristas</h3>
                 <p className="sf-feature-text">Our team consists of award-winning professionals continuously trained in the latest global trends and techniques.</p>
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function HomePage() {
               <span className="sf-feature-number">03</span>
               <div>
                 <h3 className="sf-feature-title">Serene Atmosphere</h3>
-                <p className="sf-feature-text">Step into an oasis of calm. Our salon is designed to provide a relaxing, luxurious retreat from the busy world outside.</p>
+                <p className="sf-feature-text">Step into an oasis of calm. Our cafe is designed to provide a relaxing, luxurious retreat from the busy world outside.</p>
               </div>
             </div>
           </div>
@@ -178,8 +178,8 @@ export default function HomePage() {
       <section className="sf-section" style={{ padding: '120px 20px' }}>
         <div className="sf-about">
           <div className="sf-about-images">
-            <img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?q=80&w=800&auto=format&fit=crop" alt="Salon interior" />
-            <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=800&auto=format&fit=crop" alt="Stylist working" style={{ marginTop: 60 }} />
+            <img src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?q=80&w=800&auto=format&fit=crop" alt="Cafe interior" />
+            <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?q=80&w=800&auto=format&fit=crop" alt="Barista crafting coffee" style={{ marginTop: 60 }} />
           </div>
           <div className="sf-about-content">
             <span style={{ color: 'var(--sf-accent)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 2, fontSize: '0.8rem' }}>Our Heritage</span>
@@ -211,7 +211,7 @@ export default function HomePage() {
                       <div className="sf-review-stars">★★★★★</div>
                     </div>
                   </div>
-                  <p className="sf-review-text">"Absolutely the best salon experience I've ever had. The stylists truly listened to what I wanted and delivered perfection."</p>
+                  <p className="sf-review-text">"Absolutely the best cafe experience I've ever had. The baristas truly listened to what I wanted and delivered perfection."</p>
                 </div>
                 <div className="sf-review-card">
                   <div className="sf-review-header">

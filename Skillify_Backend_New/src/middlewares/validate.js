@@ -137,28 +137,33 @@ const optionalString = z.string().max(500).nullable().optional();
 const normalizeIndianPhone = (value) => {
   const raw = String(value ?? "").trim();
   if (!raw) return "";
-  let digits = raw.replace(/\D/g, "");
-  if (digits.startsWith("0091")) digits = digits.slice(4);
-  else if (digits.startsWith("91") && digits.length > 10) digits = digits.slice(2);
-  else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
-  return `+91${digits}`;
+  if (raw.startsWith("+")) {
+    const digits = raw.slice(1).replace(/\D/g, "");
+    return digits ? `+${digits}` : "";
+  }
+  if (raw.startsWith("00")) {
+    const digits = raw.slice(2).replace(/\D/g, "");
+    return digits ? `+${digits}` : "";
+  }
+  const digits = raw.replace(/\D/g, "");
+  return digits ? `+685${digits}` : "";
 };
 const isValidPhone = (value) => {
   const raw = String(value ?? "").trim();
   if (!raw) return false;
   const digits = raw.replace(/\D/g, "");
-  return digits.length >= 10 && digits.length <= 15;
+  return digits.length >= 6 && digits.length <= 15;
 };
 const indianPhoneSchema = z.string().trim()
-  .refine((value) => isValidPhone(value), "Enter a valid phone number (10-15 digits)");
+  .refine((value) => isValidPhone(value), "Enter a valid phone number (6-15 digits)");
 const requiredIndianPhoneSchema = z.string().trim()
   .min(5, "Phone must be at least 5 characters")
-  .refine((value) => isValidPhone(value), "Enter a valid phone number (10-15 digits)");
+  .refine((value) => isValidPhone(value), "Enter a valid phone number (6-15 digits)");
 const optionalIndianPhoneSchema = z.union([z.literal(""), indianPhoneSchema]).optional()
   .transform((value) => value || undefined);
 const vendorPhoneSchema = z.string().trim().refine(
   (value) => isValidPhone(value),
-  "Enter a valid phone number (10-15 digits)"
+  "Enter a valid phone number (6-15 digits)"
 );
 const optionalVendorPhoneSchema = z.union([z.literal(""), vendorPhoneSchema]).optional()
   .transform((value) => value || undefined);

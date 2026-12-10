@@ -14,9 +14,9 @@ export default function SuperAdminDashboard() {
   }, [period]);
 
   const healthCards = useMemo(() => [
-    { label: "Total Salons", value: data?.totalSalons || 0, caption: "All tenants across the platform" },
-    { label: "Active Salons", value: data?.activeSalons || 0, caption: "Currently operational salons" },
-    { label: "Trial Salons", value: data?.trialSalons || 0, caption: "Free-trial accounts in conversion stage" },
+    { label: "Total Cafes", value: data?.totalSalons || 0, caption: "All tenants across the platform" },
+    { label: "Active Cafes", value: data?.activeSalons || 0, caption: "Currently operational cafes" },
+    { label: "Trial Cafes", value: data?.trialSalons || 0, caption: "Free-trial accounts in conversion stage" },
     { label: "Suspended", value: data?.suspendedSalons || 0, caption: "Accounts needing follow-up" },
     { label: "Demo Leads", value: data?.demoLeadsCount || 0, caption: "Fresh acquisition pipeline" },
     { label: "Support Queue", value: data?.supportTicketsCount || 0, caption: "Open support workload" }
@@ -27,7 +27,7 @@ export default function SuperAdminDashboard() {
       <div className="page-shell">
         <PageLoader
           title="Loading super admin command center"
-          message="Bringing together salon growth, subscription health, revenue, and support activity."
+          message="Bringing together cafe growth, subscription health, revenue, and support activity."
         />
       </div>
     );
@@ -39,7 +39,7 @@ export default function SuperAdminDashboard() {
         <div className="item-head">
           <div>
             <h1 style={{ marginTop: 0 }}>Super Admin Dashboard</h1>
-            <p style={{ marginBottom: 0 }}>Live SaaS overview for salons, subscriptions, leads, and support workload.</p>
+            <p style={{ marginBottom: 0 }}>Live SaaS overview for cafes, subscriptions, leads, and support workload.</p>
           </div>
           <div style={{ minWidth: 220 }}>
             <div className="item-meta" style={{ marginBottom: 8 }}>Reporting window</div>
@@ -54,7 +54,7 @@ export default function SuperAdminDashboard() {
           </div>
         </div>
         <div className="inline-actions" style={{ marginTop: 16 }}>
-          <Link to="/super-admin/salons" className="cta-secondary">Add Salon</Link>
+          <Link to="/super-admin/salons" className="cta-secondary">Add Cafe</Link>
           <Link to="/super-admin/plans" className="cta-secondary">Create Plan</Link>
           <Link to="/super-admin/demo-leads" className="cta-secondary">View Demo Leads</Link>
           <Link to="/super-admin/support-tickets" className="cta-secondary">View Support Tickets</Link>
@@ -118,10 +118,10 @@ export default function SuperAdminDashboard() {
       <div className="two-col" style={{ marginTop: 20 }}>
         <div className="panel-card dashboard-section">
           <div className="section-heading">
-            <h3>Recent Salons</h3>
+            <h3>Recent Cafes</h3>
             <span className="badge">Newest tenants</span>
           </div>
-          {data.recentSalons.map((salon) => (
+          {data.recentSalons.map((cafe) => (
             <div key={salon.id} className="list-item">
               <div>
                 <strong>{salon.name}</strong>
@@ -131,8 +131,8 @@ export default function SuperAdminDashboard() {
           ))}
           {!data.recentSalons.length && (
             <EmptyState
-              title="No recent salons"
-              message="New salon signups or created tenants will appear here automatically."
+              title="No recent cafes"
+              message="New cafe signups or created tenants will appear here automatically."
             />
           )}
         </div>

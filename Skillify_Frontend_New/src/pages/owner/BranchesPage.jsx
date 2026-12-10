@@ -132,7 +132,7 @@ export default function BranchesPage() {
       <div className="page-header" style={{ marginBottom: 24, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Branches</h1>
-          <p className="muted" style={{ margin: "4px 0 0 0" }}>Manage your salon locations, operating hours, and geofencing.</p>
+          <p className="muted" style={{ margin: "4px 0 0 0" }}>Manage your cafe locations, operating hours, and geofencing.</p>
         </div>
         <button type="button" onClick={() => { resetForm(); setShowModal(true); }} style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Plus size={16} /> Add Branch

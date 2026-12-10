@@ -5,7 +5,7 @@ import "../../storefront.css";
 
 export default function StorefrontLayout() {
   const { slug } = useParams();
-  const [salon, setSalon] = useState(null);
+  const [cafe, setSalon] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState([]);
 
@@ -36,7 +36,7 @@ export default function StorefrontLayout() {
   }, [slug]);
 
   if (loading) return <div className="storefront-wrapper"><div className="sf-placeholder-img">Loading...</div></div>;
-  if (!salon) return <div className="storefront-wrapper"><div className="sf-placeholder-img">Store Not Found</div></div>;
+  if (!cafe) return <div className="storefront-wrapper"><div className="sf-placeholder-img">Store Not Found</div></div>;
 
   return (
     <div className="storefront-wrapper">
@@ -62,7 +62,7 @@ export default function StorefrontLayout() {
       </header>
       
       <main>
-        <Outlet context={{ salon, cart, addToCart }} />
+        <Outlet context={{ cafe, cart, addToCart }} />
       </main>
       
       <footer style={{ padding: '60px 20px', background: '#111', color: 'white', textAlign: 'center', marginTop: 'auto' }}>

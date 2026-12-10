@@ -24,9 +24,9 @@ const getSalonName = async (salonId) => {
   return firstSalon?.name || "Skillify";
 };
 
-const CURRENCY_SYMBOLS = { INR: "₹", PKR: "{{currency_symbol}}", USD: "$", EUR: "€", GBP: "£", AED: "AED ", SAR: "SAR " };
+const CURRENCY_SYMBOLS = { NZD: "NZ$", INR: "₹", PKR: "{{currency_symbol}}", USD: "$", EUR: "€", GBP: "£", AED: "AED ", SAR: "SAR " };
 const getSalonCurrency = async (salonId) => {
-  let currency = "INR";
+  let currency = "NZD";
   if (salonId) {
     const salon = await prisma.salon.findUnique({ where: { id: salonId }, select: { currency: true } });
     if (salon?.currency) currency = salon.currency;

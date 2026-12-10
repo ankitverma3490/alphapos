@@ -414,14 +414,14 @@ export default function ServiceHubPage() {
                         {service.nonDiscountable && <span style={{ fontSize: 11, background: "#fee2e2", color: "#991b1b", padding: "1px 8px", borderRadius: 4 }}>No Discount</span>}
                       </div>
                       <div className="hub-item-meta" style={{ marginTop: 4 }}>
-                        <span>Price ₹{Number(service.price || 0)}</span>
-                        {service.salePrice != null && <span style={{ color: "#dc2626" }}>Sale ₹{Number(service.salePrice)}</span>}
+                        <span>Price NZ${Number(service.price || 0)}</span>
+                        {service.salePrice != null && <span style={{ color: "#dc2626" }}>Sale NZ${Number(service.salePrice)}</span>}
                         <span>Duration {service.durationMin} min</span>
                         {Number(service.taxRate || 0) > 0 && <span>Tax {Number(service.taxRate)}%</span>}
                       </div>
                       <div className="hub-item-meta" style={{ marginTop: 4, flexWrap: 'wrap' }}>
                         <span>{service.category?.name || 'Uncategorized'}</span>
-                        <span>{service.branch?.name || 'Salon wide'}</span>
+                        <span>{service.branch?.name || 'Cafe wide'}</span>
                         <span>{service.gender || 'UNISEX'}</span>
                         <span>Booking {service.onlineBookingEnabled ? 'Enabled' : 'Disabled'}</span>
                         {service.consumables?.length > 0 && <span>{service.consumables.length} consumable(s)</span>}
@@ -580,11 +580,11 @@ export default function ServiceHubPage() {
               {/* Price + Sale Price + Non Discountable */}
               <div className="hub-form-row" style={{ alignItems: "end" }}>
                 <div className="hub-form-group" style={{ flex: 1 }}>
-                  <label>Price (₹)</label>
+                  <label>Price (NZ$)</label>
                   <input type="number" min="0" className="hub-input" value={srvForm.price} onChange={e => setSrvForm({...srvForm, price: e.target.value})} />
                 </div>
                 <div className="hub-form-group" style={{ flex: 1 }}>
-                  <label>Sale Price (₹)</label>
+                  <label>Sale Price (NZ$)</label>
                   <input type="number" min="0" className="hub-input" value={srvForm.salePrice} onChange={e => setSrvForm({...srvForm, salePrice: e.target.value})} placeholder="Optional" />
                 </div>
                 <div className="hub-form-group" style={{ flex: 1, display: "flex", alignItems: "end", paddingBottom: 8 }}>
@@ -690,7 +690,7 @@ export default function ServiceHubPage() {
                         const newTaxes = [...srvForm.taxes];
                         newTaxes[idx] = {...newTaxes[idx], name: e.target.value};
                         setSrvForm({...srvForm, taxes: newTaxes});
-                      }} placeholder="GST, VAT..." style={{ width: "100%" }} />
+                      }} placeholder="VAGST, VAT..." style={{ width: "100%" }} />
                     </div>
                     <div style={{ flex: 1 }}>
                       {idx === 0 && <label style={{ fontSize: 12, color: "#64748b", marginBottom: 4, display: "block" }}>Rate %</label>}

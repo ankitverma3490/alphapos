@@ -89,7 +89,7 @@ const defaultAdvancedSettings = {
     pickupDisclaimer: "",
     serviceListHeading: "Our Services",
     productListHeading: "Products For Sale",
-    currency: "INR"
+    currency: "NZD"
   },
   shiftManagement: {
     shifts: [
@@ -121,7 +121,7 @@ const defaultAdvancedSettings = {
     sendSms: true,
     sendWhatsapp: false,
     feedbackDelayHours: 24,
-    ratingPrompt: "How was your salon experience?",
+    ratingPrompt: "How was your cafe experience?",
     lowRatingAlertEmail: "",
     thankYouMessage: "",
     types: [
@@ -243,7 +243,7 @@ const defaultAdvancedSettings = {
     autoApprove: false
   },
   designations: [
-    { id: makeId("designation"), name: "Salon Manager", description: "Runs floor operations", active: true }
+    { id: makeId("designation"), name: "Cafe Manager", description: "Runs floor operations", active: true }
   ],
   legalContent: {
     privacyPolicy: "",
@@ -1070,16 +1070,16 @@ export default function SettingsPage() {
 
             <div className="settings-form-grid" style={{ marginBottom: 24, paddingBottom: 24, borderBottom: "1px solid #e2e8f0" }}>
               <label className="settings-input-group">
-                <span className="muted">Salon Name on Invoice</span>
+                <span className="muted">Cafe Name on Invoice</span>
                 <input
                   type="text"
                   value={generic.salonName || ""}
                   onChange={(event) => updateGeneric("salonName", event.target.value)}
-                  placeholder="Enter salon name..."
+                  placeholder="Enter cafe name..."
                 />
               </label>
               <label className="settings-input-group">
-                <span className="muted">Salon Phone on Invoice</span>
+                <span className="muted">Cafe Phone on Invoice</span>
                 <input
                   type="text"
                   value={generic.salonPhone || ""}
@@ -1088,7 +1088,7 @@ export default function SettingsPage() {
                 />
               </label>
               <label className="settings-input-group">
-                <span className="muted">Salon Address on Invoice</span>
+                <span className="muted">Cafe Address on Invoice</span>
                 <input
                   type="text"
                   value={generic.salonAddress || ""}
@@ -1187,7 +1187,7 @@ export default function SettingsPage() {
           <div className="settings-form-grid">
             <label className="settings-input-group">
               <span className="muted">Tax Label</span>
-              <input type="text" value={form.taxLabel} onChange={(e) => setForm((c) => ({ ...c, taxLabel: e.target.value }))} placeholder="e.g. GST" />
+              <input type="text" value={form.taxLabel} onChange={(e) => setForm((c) => ({ ...c, taxLabel: e.target.value }))} placeholder="e.g. VAGST" />
             </label>
             <label className="settings-input-group" style={{ gridColumn: "1 / -1" }}>
               <span className="muted">Booking Notes</span>
@@ -2322,7 +2322,7 @@ export default function SettingsPage() {
                   <div className="item-meta">{row.branch?.name || "All branches"}{row.customRole?.name ? ` | ${row.customRole.name}` : ""}</div>
                 </div>
               ))}
-              {!summary.staffRows.length && <EmptyState title="No staff members yet" message="Users added to the salon will appear here for quick access-control review." />}
+              {!summary.staffRows.length && <EmptyState title="No staff members yet" message="Users added to the cafe will appear here for quick access-control review." />}
             </div>
           </div>
         </div>
@@ -3115,7 +3115,7 @@ export default function SettingsPage() {
             <div className="settings-form-grid">
               <label className="settings-input-group">
                 <span className="muted">Name</span>
-                <input value={designationDraft.name} onChange={(e) => setDesignationDraft({ ...designationDraft, name: e.target.value })} placeholder="e.g. Senior Stylist" />
+                <input value={designationDraft.name} onChange={(e) => setDesignationDraft({ ...designationDraft, name: e.target.value })} placeholder="e.g. Head Barista" />
               </label>
               <label className="settings-input-group">
                 <span className="muted">Description</span>
@@ -3577,7 +3577,7 @@ export default function SettingsPage() {
       <>
         <SectionHeader
           title="Coupons"
-          description="Manage salon coupon rules from the settings hub while the live coupons module stays in sync."
+          description="Manage cafe coupon rules from the settings hub while the live coupons module stays in sync."
           badges={[`${rows.length} live coupons`, `${activeCount} active`, `${archivedCount} archived`]}
           action={<Link className="secondary-button" to="/admin/coupons">Open Module</Link>}
         />
@@ -3741,7 +3741,7 @@ export default function SettingsPage() {
                     </div>
                     <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#475569" }}>
-                        {draftCoupon.discountType === "PERCENT" ? "Benefit Value in %" : "Benefit Value in ₹"}
+                        {draftCoupon.discountType === "PERCENT" ? "Benefit Value in %" : "Benefit Value in NZ$"}
                       </span>
                       <input
                         type="number"

@@ -282,14 +282,15 @@ export const format12Hour = (timeStr) => {
 };
 
 export const getOffsetMinutesByCurrency = (currency) => {
-  const c = String(currency || "INR").toUpperCase();
+  const c = String(currency || "NZD").toUpperCase();
+  if (c === "NZD") return 780;
   if (c === "PKR") return 300;
   if (c === "INR") return 330;
   if (c === "AED") return 240;
   if (c === "USD") return -300;
   if (c === "GBP") return 0;
   if (c === "EUR") return 60;
-  return 330;
+  return 780;
 };
 
 export const checkStaffAvailability = async ({
@@ -316,11 +317,11 @@ export const checkStaffAvailability = async ({
       offsetMinutes = Math.round((localDate.getTime() - sample.getTime()) / 60000);
     } catch (e) {
       // Fallback to currency-based offset if timezone is invalid
-      const currency = salonSetting?.advancedSettings?.genericSettings?.currency || "INR";
+      const currency = salonSetting?.advancedSettings?.genericSettings?.currency || "NZD";
       offsetMinutes = getOffsetMinutesByCurrency(currency);
     }
   } else {
-    const currency = salonSetting?.advancedSettings?.genericSettings?.currency || "INR";
+    const currency = salonSetting?.advancedSettings?.genericSettings?.currency || "NZD";
     offsetMinutes = getOffsetMinutesByCurrency(currency);
   }
 

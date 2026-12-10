@@ -17,12 +17,12 @@ const navLinks = [
   { label: "Request Demo", to: "/book-demo" }
 ];
 
-const brandLogo = "/logo-skillify.svg";
+const brandLogo = "/alpha-group-logo.png";
 
 const featureGroups = [
   {
     title: "SaaS Control",
-    points: ["Super Admin controls salons, plans, subscriptions, feature flags, and maintenance mode.", "Multi-tenant isolation keeps salon data separated at API and database level.", "Plan limits govern branches, users, customers, invoices, and feature access."]
+    points: ["Super Admin controls cafes, plans, subscriptions, feature flags, and maintenance mode.", "Multi-tenant isolation keeps cafe data separated at API and database level.", "Plan limits govern branches, users, customers, invoices, and feature access."]
   },
   {
     title: "Unified Owner/Admin Panel",
@@ -47,16 +47,16 @@ const platformSections = [
   },
   {
     eyebrow: "Growth Readiness",
-    title: "A strong Phase 1 base for multi-branch salon businesses",
+    title: "A strong Phase 1 base for multi-branch cafe businesses",
     copy: "The architecture is ready for future modules like appointments, inventory, memberships, and storefront expansion without rewriting the tenancy model."
   }
 ];
 
 const pageContent = {
   "/": {
-    heroEyebrow: "Salon ERP Platform",
-    title: "Run your entire salon business from one calm, controlled operating system.",
-    subtitle: "Skillify brings Super Admin controls, a unified owner/admin panel, POS billing, team permissions, CRM, support, and reporting into one responsive platform for modern salon businesses.",
+    heroEyebrow: "Cafe POS Platform",
+    title: "Run your entire cafe business from one calm, controlled operating system.",
+    subtitle: "Skillify brings Super Admin controls, a unified owner/admin panel, POS billing, team permissions, CRM, support, and reporting into one responsive platform for modern cafe businesses.",
     primaryCta: "Request Demo",
     secondaryCta: "See Pricing"
   },
@@ -67,13 +67,13 @@ const pageContent = {
   },
   "/pricing": {
     heroEyebrow: "Plans & Pricing",
-    title: "Choose the plan that matches your salon growth stage.",
-    subtitle: "Transparent limits, clear feature access, and room for custom plans when a growing salon group needs a more tailored rollout."
+    title: "Choose the plan that matches your cafe growth stage.",
+    subtitle: "Transparent limits, clear feature access, and room for custom plans when a growing cafe group needs a more tailored rollout."
   },
   "/platform": {
     heroEyebrow: "Inside The Platform",
-    title: "Built specifically for salons that need discipline, visibility, and scale.",
-    subtitle: "This is not a generic dashboard. The product structure follows real salon operations: branches, services, users, permissions, POS, payments, support, and SaaS-level controls."
+    title: "Built specifically for cafes that need discipline, visibility, and scale.",
+    subtitle: "This is not a generic dashboard. The product structure follows real cafe operations: branches, services, users, permissions, POS, payments, support, and SaaS-level controls."
   }
 };
 
@@ -119,12 +119,12 @@ const defaultPlans = [
   }
 ];
 
-const industries = ["Hair Salons", "Beauty Studios", "Spa Chains", "Nail Bars", "Tattoo Studios", "Beauty Clinics", "Pet Grooming"];
+const industries = ["Hair Cafes", "Beauty Studios", "Spa Chains", "Nail Bars", "Tattoo Studios", "Beauty Clinics", "Pet Grooming"];
 
 const publicFeatureCards = [
   "Unified owner/admin workspace",
   "Permission-based sidebar",
-  "Super Admin salon controls",
+  "Super Admin cafe controls",
   "Plan and subscription limits",
   "Branch and service management",
   "Staff assignment and custom roles",
@@ -144,12 +144,12 @@ const proofStrip = [
 ];
 
 function getCurrencyMeta(currencyCode) {
-  const code = String(currencyCode || "INR").toUpperCase();
-  if (code === "INR") return { code, locale: "en-IN" };
+  const code = String(currencyCode || "NZD").toUpperCase();
+  if (code === "NZD") return { code, locale: "en-NZ" };
   if (code === "PKR") return { code, locale: "en-PK" };
   if (code === "AED") return { code, locale: "en-AE" };
   if (code === "USD") return { code, locale: "en-US" };
-  return { code, locale: "en-IN" };
+  return { code, locale: "en-NZ" };
 }
 
 function formatPrice(value, currencyCode) {
@@ -190,7 +190,7 @@ export default function MarketingHomePage() {
   const whatsappHref = settings?.whatsappNumber
     ? `https://wa.me/${String(settings.whatsappNumber).replace(/[^\d]/g, "")}`
     : null;
-  const pricingCurrency = String(settings?.defaultCurrency || "INR").toUpperCase();
+  const pricingCurrency = String(settings?.defaultCurrency || "NZD").toUpperCase();
 
   const selectedPageFeatures = useMemo(() => {
     if (location.pathname === "/features") return publicFeatureCards;
@@ -247,7 +247,7 @@ export default function MarketingHomePage() {
             <img src={brandLogo} alt="Skillify" className="brand-logo" />
             <span className="brand-lockup">
               <strong>{settings?.systemName || "Skillify"}</strong>
-              <small>Salon ERP Platform</small>
+              <small>Cafe POS Platform</small>
             </span>
           </Link>
           <nav className="public-nav-links">
@@ -261,7 +261,7 @@ export default function MarketingHomePage() {
             <Link to="/book-demo" className="nav-demo-link">Request Demo</Link>
           </div>
           <PublicMobileMenu
-            brand={{ label: settings?.systemName || "Skillify", sublabel: "Salon ERP Platform", logo: brandLogo, to: "/" }}
+            brand={{ label: settings?.systemName || "Skillify", sublabel: "Cafe POS Platform", logo: brandLogo, to: "/" }}
             items={navLinks}
             cta={{ label: "Book Demo", to: "/book-demo" }}
           />
@@ -297,7 +297,7 @@ export default function MarketingHomePage() {
         <section className="public-trust">
           <div className="trust-card">
             <small>Best fit for</small>
-            <strong>Growing salon teams</strong>
+            <strong>Growing cafe teams</strong>
           </div>
           <div className="trust-card">
             <small>Support region</small>
@@ -318,7 +318,7 @@ export default function MarketingHomePage() {
             <div className="feature-panel warm">
               <div className="section-chip">Maintenance Notice</div>
               <h2>Platform maintenance mode is currently active.</h2>
-              <p>Public information is still available, but internal salon workspaces may be temporarily restricted while maintenance is in progress.</p>
+              <p>Public information is still available, but internal cafe workspaces may be temporarily restricted while maintenance is in progress.</p>
             </div>
           </section>
         ) : null}
@@ -380,7 +380,7 @@ export default function MarketingHomePage() {
               <div className="spotlight-card light-panel">
                 <div className="section-chip">SaaS Visibility</div>
                 <h3>Super Admin always stays in control of plan access and platform safety.</h3>
-                <p>Salons, subscriptions, feature flags, maintenance mode, and support oversight stay above tenant level where they belong.</p>
+                <p>Cafes, subscriptions, feature flags, maintenance mode, and support oversight stay above tenant level where they belong.</p>
               </div>
             </section>
           </>
@@ -391,7 +391,7 @@ export default function MarketingHomePage() {
             <section className="public-section">
               <div className="section-heading">
                 <div className="section-chip">According to SRS</div>
-                <h2>Phase 1 feature coverage across SaaS control, salon operations, and reporting.</h2>
+                <h2>Phase 1 feature coverage across SaaS control, cafe operations, and reporting.</h2>
               </div>
               <div className="feature-tile-grid">
                 {publicFeatureCards.map((item, index) => (
@@ -414,9 +414,9 @@ export default function MarketingHomePage() {
               </div>
               <div className="feature-panel cool">
                 <div className="section-chip">SaaS Modules</div>
-                <p>Salons, plans, subscriptions, demo leads, support supervision, settings, maintenance mode, and feature flags are controlled from Super Admin.</p>
+                <p>Cafes, plans, subscriptions, demo leads, support supervision, settings, maintenance mode, and feature flags are controlled from Super Admin.</p>
                 <ul className="public-list">
-                  <li>Salon activation, suspension, trial, and expiry visibility</li>
+                  <li>Cafe activation, suspension, trial, and expiry visibility</li>
                   <li>Plan limits, custom plans, subscription history, and upgrade flow</li>
                   <li>Ticket supervision with internal notes and support event trail</li>
                 </ul>
@@ -468,7 +468,7 @@ export default function MarketingHomePage() {
               </div>
               <div className="feature-panel cool">
                 <div className="section-chip">Upgrade Path</div>
-                <h2>Move up cleanly as the salon grows.</h2>
+                <h2>Move up cleanly as the cafe grows.</h2>
                 <p>Subscriptions track status, payment state, manual discounts, and history so growth decisions stay operationally visible.</p>
               </div>
             </section>
@@ -487,7 +487,7 @@ export default function MarketingHomePage() {
             <section className="public-section">
               <div className="section-heading">
                 <div className="section-chip">Platform Story</div>
-                <h2>A platform shape that matches how salon teams actually work.</h2>
+                <h2>A platform shape that matches how cafe teams actually work.</h2>
               </div>
               <div className="platform-flow">
                 {platformSections.map((section) => (
@@ -521,7 +521,7 @@ export default function MarketingHomePage() {
         <section className="public-section public-cta-band">
           <div>
             <div className="section-chip">Ready for walkthrough</div>
-            <h2>See the platform with your own salon use case mapped live.</h2>
+            <h2>See the platform with your own cafe use case mapped live.</h2>
             <p>We can walk through branch structure, roles, services, billing flow, reports, and support controls in one demo.</p>
           </div>
           <div className="cta-stack">

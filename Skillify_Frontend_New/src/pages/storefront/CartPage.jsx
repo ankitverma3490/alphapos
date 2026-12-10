@@ -1,7 +1,7 @@
 import { Link, useOutletContext } from "react-router-dom";
 
 export default function CartPage() {
-  const { salon } = useOutletContext();
+  const { cafe } = useOutletContext();
 
   return (
     <div style={{ maxWidth: 1000, margin: '0 auto', padding: '80px 20px', minHeight: '60vh' }}>

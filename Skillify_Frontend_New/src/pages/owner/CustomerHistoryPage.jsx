@@ -149,7 +149,7 @@ export default function CustomerHistoryPage() {
                   </div>
                   <div className="customer-info-item">
                     <DollarSign size={16} className="customer-info-icon" />
-                    <span>Spend: ₹{Number(customer.totalSpend || 0).toFixed(2)} | Visits: {customer.visitCount || 0}</span>
+                    <span>Spend: NZ${Number(customer.totalSpend || 0).toFixed(2)} | Visits: {customer.visitCount || 0}</span>
                   </div>
                 </div>
 
@@ -252,11 +252,11 @@ export default function CustomerHistoryPage() {
                             <span className={`status-badge ${getStatusClass(invoice.status)}`}>{invoice.status}</span>
                           </div>
                           <div className="timeline-desc">
-                            <MapPin size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-top' }}/>{invoice.branch?.name || "Main salon"}
+                            <MapPin size={14} style={{ display: 'inline', marginRight: 4, verticalAlign: 'text-top' }}/>{invoice.branch?.name || "Main cafe"}
                             <span style={{ margin: '0 8px', color: '#cbd5e1' }}>|</span>
-                            Total: ₹{Number(invoice.total || 0).toFixed(2)}
+                            Total: NZ${Number(invoice.total || 0).toFixed(2)}
                             <span style={{ margin: '0 8px', color: '#cbd5e1' }}>|</span>
-                            Paid: ₹{Number(invoice.paidAmount || 0).toFixed(2)}
+                            Paid: NZ${Number(invoice.paidAmount || 0).toFixed(2)}
                           </div>
                           <div className="timeline-meta">
                             {(invoice.items || []).map((item) => <span key={item.id} className="timeline-badge">{item.serviceName} x {item.qty}</span>)}
@@ -283,7 +283,7 @@ export default function CustomerHistoryPage() {
                           <div className="timeline-desc">
                             Ends: {formatShortDate(membership.endsAt)}
                             <span style={{ margin: '0 8px', color: '#cbd5e1' }}>|</span>
-                            Wallet: ₹{Number(membership.remainingWalletValue || 0).toFixed(2)}
+                            Wallet: NZ${Number(membership.remainingWalletValue || 0).toFixed(2)}
                           </div>
                         </div>
                       </div>

@@ -107,12 +107,12 @@ async function main() {
     data: {
       name: "Skillify",
       slug: "skillify",
-      businessType: "Salon",
+      businessType: "Cafe",
       email: superAdminEmail,
       phone: "+919000442442",
-      city: "Indore",
-      country: "India",
-      currency: "INR",
+      city: "Apia",
+      country: "Samoa",
+      currency: "NZD",
       taxRate: 18,
       trialStartsAt: new Date(),
       trialEndsAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
@@ -137,8 +137,8 @@ async function main() {
   const seniorStylistRole = await prisma.customRole.create({
     data: {
       salonId: salon.id,
-      name: "Senior Stylist",
-      description: "Custom role for Senior Hair and Makeup Stylists",
+      name: "Head Barista",
+      description: "Custom role for Senior Baristas and Shift Leads",
       permissions: { appointments: ["view", "create", "edit"], services: ["view"] }
     }
   });

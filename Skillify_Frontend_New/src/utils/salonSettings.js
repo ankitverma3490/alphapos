@@ -38,5 +38,5 @@ export const extractCurrencyCodeFromSettings = (settings) =>
       settings?.genericSettings?.currency ||
       settings?.defaultCurrency ||
       settings?.currency ||
-      "INR"
+      "NZD"
   );

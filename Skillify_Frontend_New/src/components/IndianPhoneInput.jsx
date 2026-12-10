@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { extractIndianPhoneDigits, normalizeIndianPhoneInputDigits } from "../utils/phone";
+import { COUNTRY_DIAL_CODES, splitPhoneNumber } from "../utils/phone";
 
 export default function IndianPhoneInput({
   value,
   onChange,
-  placeholder = "9876543210",
+  placeholder = "771 2345",
   required = false,
   disabled = false,
   className = "",
@@ -13,21 +13,40 @@ export default function IndianPhoneInput({
   name,
   id
 }) {
-  const externalDigits = extractIndianPhoneDigits(value);
-  const [draftDigits, setDraftDigits] = useState(externalDigits);
-  const lastEmittedRef = useRef(externalDigits);
+  const parsed = splitPhoneNumber(value);
+  const [dialCode, setDialCode] = useState(parsed.dialCode);
+  const [draftDigits, setDraftDigits] = useState(parsed.localNumber);
+  const lastEmittedRef = useRef(value || "");
 
   useEffect(() => {
-    if (externalDigits !== lastEmittedRef.current) {
-      setDraftDigits(externalDigits);
+    if ((value || "") !== lastEmittedRef.current) {
+      const next = splitPhoneNumber(value);
+      setDialCode(next.dialCode);
+      setDraftDigits(next.localNumber);
+      lastEmittedRef.current = value || "";
     }
-  }, [externalDigits]);
+  }, [value]);
 
-  const emitDigits = (rawValue) => {
-    const nextDigits = normalizeIndianPhoneInputDigits(rawValue);
-    lastEmittedRef.current = nextDigits;
-    setDraftDigits(nextDigits);
-    onChange?.(nextDigits ? `+91${nextDigits}` : "");
+  const emit = (nextDial, rawNumber) => {
+    const trimmed = String(rawNumber ?? "").trim();
+    // If user typed or pasted a full international number starting with + or 00, auto-detect country code
+    if (trimmed.startsWith("+") || trimmed.startsWith("00")) {
+      const detected = splitPhoneNumber(trimmed);
+      const digits = detected.localNumber.replace(/\D/g, "").slice(0, 15);
+      const formatted = digits ? `${detected.dialCode}${digits}` : "";
+      setDialCode(detected.dialCode);
+      setDraftDigits(digits);
+      lastEmittedRef.current = formatted;
+      onChange?.(formatted);
+      return;
+    }
+
+    const digits = trimmed.replace(/\D/g, "").slice(0, 15);
+    const formatted = digits ? `${nextDial}${digits}` : "";
+    setDialCode(nextDial);
+    setDraftDigits(digits);
+    lastEmittedRef.current = formatted;
+    onChange?.(formatted);
   };
 
   return (
@@ -44,33 +63,45 @@ export default function IndianPhoneInput({
         ...style
       }}
     >
-      <span
+      <select
+        aria-label="Country code"
+        disabled={disabled}
+        value={dialCode}
+        onChange={(event) => emit(event.target.value, draftDigits)}
         style={{
-          padding: "10px 12px",
+          padding: "10px 8px",
           background: "#f8fafc",
-          color: "#475569",
+          color: "#334155",
           fontWeight: 700,
+          fontSize: "0.85rem",
+          border: "none",
           borderRight: "1px solid #e2e8f0",
-          whiteSpace: "nowrap"
+          outline: "none",
+          cursor: disabled ? "not-allowed" : "pointer",
+          maxWidth: 112
         }}
       >
-        +91
-      </span>
+        {COUNTRY_DIAL_CODES.map((item) => (
+          <option key={item.code} value={item.code}>
+            {item.label}
+          </option>
+        ))}
+      </select>
       <input
         id={id}
         name={name}
-        type="text"
-        inputMode="numeric"
+        type="tel"
+        inputMode="tel"
         autoComplete="off"
         required={required}
         disabled={disabled}
         value={draftDigits}
-        maxLength={10}
-        placeholder={placeholder}
-        onChange={(event) => emitDigits(event.target.value)}
+        maxLength={15}
+        placeholder={dialCode === "+" ? "Country code + number" : placeholder}
+        onChange={(event) => emit(dialCode, event.target.value)}
         onPaste={(event) => {
           event.preventDefault();
-          emitDigits(event.clipboardData?.getData("text") || "");
+          emit(dialCode, event.clipboardData?.getData("text") || "");
         }}
         style={{
           flex: 1,
@@ -79,6 +110,7 @@ export default function IndianPhoneInput({
           padding: "10px 14px",
           fontSize: "0.95rem",
           background: "transparent",
+          minWidth: 0,
           ...inputStyle
         }}
       />

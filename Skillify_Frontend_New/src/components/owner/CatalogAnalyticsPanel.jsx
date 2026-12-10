@@ -85,7 +85,7 @@ export default function CatalogAnalyticsPanel({
           {(analytics?.events || []).map((row) => (
             <div key={row.id} className="list-item">
               <strong>{row.eventType}</strong>
-              <div className="item-meta">{row.branchId || "Salon level"} | {new Date(row.createdAt).toLocaleString()}</div>
+              <div className="item-meta">{row.branchId || "Cafe level"} | {new Date(row.createdAt).toLocaleString()}</div>
             </div>
           ))}
           {!(analytics?.events || []).length && <p className="muted">No catalog events tracked yet.</p>}

@@ -395,13 +395,13 @@ ownerRouter.get("/global-search", requireSalonPermission("customers", "view"), a
 
   const results = [];
   customers.forEach(c => results.push({ id: c.id, title: c.name, subtitle: [c.phone, c.email].filter(Boolean).join(" | ") || "Guest", module: "CRM", icon: "user", to: `/admin/customers?q=${encodeURIComponent(c.name)}` }));
-  services.forEach(s => results.push({ id: s.id, title: s.name, subtitle: `${s.category?.name || "Service"} — ₹${s.price}`, module: "Services", icon: "scissors", to: `/admin/services?q=${encodeURIComponent(s.name)}` }));
-  products.forEach(p => results.push({ id: p.id, title: p.name, subtitle: `SKU: ${p.sku || "N/A"} — ₹${p.sellingPrice} — Stock: ${p.currentStock}`, module: "Inventory", icon: "package", to: `/admin/inventory?q=${encodeURIComponent(p.name)}` }));
+  services.forEach(s => results.push({ id: s.id, title: s.name, subtitle: `${s.category?.name || "Menu Item"} — NZ$${s.price}`, module: "Menu Items", icon: "scissors", to: `/admin/services?q=${encodeURIComponent(s.name)}` }));
+  products.forEach(p => results.push({ id: p.id, title: p.name, subtitle: `SKU: ${p.sku || "N/A"} — NZ$${p.sellingPrice} — Stock: ${p.currentStock}`, module: "Inventory", icon: "package", to: `/admin/inventory?q=${encodeURIComponent(p.name)}` }));
   staff.forEach(u => results.push({ id: u.id, title: u.user?.name || "Staff", subtitle: `${u.salonRole || "Staff member"}${u.user?.email ? " — " + u.user.email : ""}`, module: "Staff", icon: "users", to: `/admin/users?q=${encodeURIComponent(u.user?.name || "")}` }));
   appointments.forEach(a => results.push({ id: a.id, title: a.title || a.customer?.name || "Appointment", subtitle: `${a.status} — ${new Date(a.startAt).toLocaleDateString()} — ${a.customer?.name || ""}`, module: "Appointments", icon: "calendar", to: `/admin/appointments?q=${encodeURIComponent(a.title || a.customer?.name || "")}` }));
-  invoices.forEach(inv => results.push({ id: inv.id, title: inv.invoiceNumber || "Invoice", subtitle: `${inv.customer?.name || "Walk-in"} — ₹${inv.total} (${inv.status})`, module: "Invoices", icon: "file-text", to: `/admin/invoices?q=${encodeURIComponent(inv.invoiceNumber || "")}` }));
-  memberships.forEach(m => results.push({ id: m.id, title: m.name, subtitle: `₹${m.price} — ${m.validityDays} days`, module: "Memberships", icon: "award", to: `/admin/memberships?q=${encodeURIComponent(m.name)}` }));
-  packages.forEach(p => results.push({ id: p.id, title: p.name, subtitle: `₹${p.price}`, module: "Packages", icon: "gift", to: `/admin/memberships?q=${encodeURIComponent(p.name)}` }));
+  invoices.forEach(inv => results.push({ id: inv.id, title: inv.invoiceNumber || "Invoice", subtitle: `${inv.customer?.name || "Walk-in"} — NZ$${inv.total} (${inv.status})`, module: "Invoices", icon: "file-text", to: `/admin/invoices?q=${encodeURIComponent(inv.invoiceNumber || "")}` }));
+  memberships.forEach(m => results.push({ id: m.id, title: m.name, subtitle: `NZ$${m.price} — ${m.validityDays} days`, module: "Memberships", icon: "award", to: `/admin/memberships?q=${encodeURIComponent(m.name)}` }));
+  packages.forEach(p => results.push({ id: p.id, title: p.name, subtitle: `NZ$${p.price}`, module: "Packages", icon: "gift", to: `/admin/memberships?q=${encodeURIComponent(p.name)}` }));
 
   results.sort((a, b) => a.title.toLowerCase().indexOf(q.toLowerCase()) - b.title.toLowerCase().indexOf(q.toLowerCase()));
   res.json({ results: results.slice(0, 20) });
@@ -1082,7 +1082,7 @@ ownerRouter.get("/customers/test-template", requireSalonPermission("customers", 
     { header: "Membership Count (Optional)", key: "membershipCount", width: 24 },
     { header: "Package Count (Optional)", key: "packageCount", width: 22 },
     { header: "Source (Optional)", key: "source", width: 20 },
-    { header: "GST Number (Optional)", key: "gst", width: 22 },
+    { header: "TIN / VAGST No. (Optional)", key: "gst", width: 24 },
     { header: "Notes (Optional)", key: "notes", width: 35 },
     { header: "Tags (Optional)", key: "tags", width: 24 }
   ];
@@ -1248,7 +1248,7 @@ ownerRouter.get("/customers/test-template", requireSalonPermission("customers", 
       packageCount: 0,
       source: "Referral",
       gst: "",
-      notes: "Prefers Senior Stylist",
+      notes: "Prefers Oat Milk Latte",
       tags: "VIP; Platinum"
     },
     {
@@ -1356,7 +1356,7 @@ ownerRouter.get("/customers/test-template", requireSalonPermission("customers", 
     ["Membership Count", "OPTIONAL", "Number (e.g. 1)", "Number of active memberships."],
     ["Package Count", "OPTIONAL", "Number (e.g. 1)", "Number of active packages."],
     ["Source", "OPTIONAL", "Walk-in, Instagram, Google, Referral, Facebook", "How the customer found your salon."],
-    ["GST Number", "OPTIONAL", "Text", "Tax identification number if corporate / business."],
+    ["TIN / VAGST No.", "OPTIONAL", "Text", "Tax Identification / VAGST number if corporate / business."],
     ["Notes", "OPTIONAL", "Text", "Any customer preferences, allergies, skin notes."],
     ["Tags", "OPTIONAL", "Semicolon separated (e.g. VIP; Regular)", "Custom labels for CRM segmentation."]
   ];
@@ -2654,7 +2654,7 @@ ownerRouter.get("/reports/trends", requireSalonPermission("reports", "view"), as
       .map(([name, value]) => ({ name, value, fill: "#6366f1" }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 10);
-    if (revenueSplit.length === 0) revenueSplit = [{ name: "Stylist Revenue", value: totalRev, fill: "#6366f1" }];
+    if (revenueSplit.length === 0) revenueSplit = [{ name: "Staff Revenue", value: totalRev, fill: "#6366f1" }];
   } else {
     revenueSplit = [
       { name: "Total", value: totalRev, fill: "#6366f1" }

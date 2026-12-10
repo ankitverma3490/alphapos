@@ -11,10 +11,10 @@ import {
 } from "../utils/salonSettings";
 
 const SalonSettingsContext = createContext({
-  currencyCode: "INR",
-  currencyMeta: getCurrencyMeta("INR"),
-  formatMoney: (value, options) => formatCurrency(value, "INR", options),
-  formatNumber: (value, options) => formatCurrencyNumber(value, "INR", options),
+  currencyCode: "NZD",
+  currencyMeta: getCurrencyMeta("NZD"),
+  formatMoney: (value, options) => formatCurrency(value, "NZD", options),
+  formatNumber: (value, options) => formatCurrencyNumber(value, "NZD", options),
   setCurrencyCode: () => {}
 });
 
@@ -23,7 +23,7 @@ export const SalonSettingsProvider = ({ children }) => {
   const salonId = auth?.salonId || auth?.membership?.salonId || auth?.membership?.salon?.id || "global";
   const initialCurrency = useMemo(() => {
     const cached = readSalonSettingsCache(salonId);
-    return extractCurrencyCodeFromSettings(cached) || normalizeCurrencyCode(auth?.membership?.salon?.currency || "INR");
+    return extractCurrencyCodeFromSettings(cached) || normalizeCurrencyCode(auth?.membership?.salon?.currency || "NZD");
   }, [auth?.membership?.salon?.currency, salonId]);
 
   const [currencyCode, setCurrencyCode] = useState(initialCurrency);

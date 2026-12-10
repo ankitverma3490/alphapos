@@ -58,7 +58,7 @@ export default function OwnerAuditLogsPage() {
     <div className="page-shell">
       <ModuleTabs
         title="Audit Logs"
-        description="Read-only activity trail for critical salon actions."
+        description="Read-only activity trail for critical cafe actions."
         items={[{ label: "Audit Logs", to: "/admin/audit-logs" }]}
         actions={<button type="button" className="secondary-button" onClick={exportCsv}>Export CSV</button>}
       />
@@ -92,7 +92,7 @@ export default function OwnerAuditLogsPage() {
         {status.loading ? (
           <PageLoader
             compact
-            title="Loading salon audit logs"
+            title="Loading cafe audit logs"
             message="Bringing in role changes, settings edits, billing actions, and critical operations history."
           />
         ) : null}
@@ -129,7 +129,7 @@ export default function OwnerAuditLogsPage() {
             <div style={{ padding: 40 }}>
               <EmptyState
                 title="No audit logs yet"
-                message="As soon as the salon performs trackable actions, the secure history will appear here."
+                message="As soon as the cafe performs trackable actions, the secure history will appear here."
               />
             </div>
           )}

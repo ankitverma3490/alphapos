@@ -10,20 +10,20 @@ publicRouter.get("/settings", asyncHandler(async (req, res) => {
   const settings = await prisma.globalSetting.findFirst();
   res.json(
     settings || {
-      systemName: "Skillify ERP",
+      systemName: "Alpha Group Cafe POS",
       maintenanceMode: false,
       whatsappNumber: "+919876543210",
       contactEmail: "hello@skillify.local",
       supportEmail: "support@skillify.local",
-      defaultCurrency: "INR",
-      currencyOptions: ["INR", "USD", "AED"],
-      defaultCountry: "Pakistan",
-      defaultCity: "Lahore",
+      defaultCurrency: "NZD",
+      currencyOptions: ["NZD", "USD", "AED"],
+      defaultCountry: "Samoa",
+      defaultCity: "Apia",
       termsUrl: "/terms",
       privacyUrl: "/privacy",
       demoBookingUrl: "",
-      blogTitle: "Skillify Operations Workspace",
-      blogIntro: "Manage services, appointments, billing, customers, and team workflows from one focused salon portal."
+      blogTitle: "Alpha Group Cafe POS Workspace",
+      blogIntro: "Manage menu items, POS billing, customers, inventory, and team workflows from one focused cafe portal."
     },
     
   );

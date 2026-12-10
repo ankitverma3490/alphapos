@@ -323,7 +323,7 @@ const OwnerRoute = ({ moduleKey, action = "view", featureKey, ownerOnly = false,
 
   const isOwnerOrSuperAdmin = auth.membership?.salonRole === "SALON_OWNER" || auth.user?.systemRole === "SUPER_ADMIN";
   if (ownerOnly && !isOwnerOrSuperAdmin) {
-    return <AccessNotice title="Access Restricted" message="This section is restricted to the Salon Owner." />;
+    return <AccessNotice title="Access Restricted" message="This section is restricted to the Cafe Owner." />;
   }
   const permissions = auth.membership?.permissions || {};
   const featureFlags = auth.membership?.featureFlags || {};
@@ -360,7 +360,7 @@ const StaffWorkspaceRoute = ({ moduleKey, action = "view", featureKey, element }
   }
 
   if (!allowed) {
-    return <AccessNotice title="Access Restricted" message="You don't have permission to access this page. Contact your salon owner to update your access role." />;
+    return <AccessNotice title="Access Restricted" message="You don't have permission to access this page. Contact your cafe owner to update your access role." />;
   }
 
   return element;

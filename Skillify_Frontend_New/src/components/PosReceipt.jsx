@@ -51,7 +51,7 @@ const FakeBarcode = ({ width = "75%" }) => {
   );
 };
 
-export default function PosReceipt({ invoice, salonName, salonAddress, salonPhone, currencyCode = "INR", onClose, onPrint, onDownload, inline = false }) {
+export default function PosReceipt({ invoice, salonName, salonAddress, salonPhone, currencyCode = "NZD", onClose, onPrint, onDownload, inline = false }) {
   const { auth } = useAuth();
   const salonId = auth?.salonId || auth?.membership?.salonId || auth?.membership?.salon?.id || "global";
   const [liveSettingsName, setLiveSettingsName] = useState(null);

@@ -767,7 +767,7 @@ export default function UsersPage() {
                          <div style={{ fontSize: 12, textTransform: 'uppercase', color: '#92400e', fontWeight: 700, letterSpacing: '0.05em' }}>Joining Date</div>
                        </div>
                        <div style={{ fontSize: 18, fontWeight: 700, color: '#78350f' }}>
-                         {new Date(selectedRow.joiningDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                         {new Date(selectedRow.joiningDate).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })}
                        </div>
                        <div style={{ fontSize: 13, color: '#92400e', marginTop: 4 }}>
                          {Math.floor((new Date() - new Date(selectedRow.joiningDate)) / (1000 * 60 * 60 * 24 * 30))} months with the team
@@ -844,7 +844,7 @@ export default function UsersPage() {
                         </div>
                         <div className="hub-form-group">
                           <label>Role title (Visible designation)</label>
-                          <input type="text" className="hub-input" value={form.roleTitle} onChange={(event) => setForm({ ...form, roleTitle: event.target.value })} placeholder="e.g. Senior Stylist, Floor Manager" />
+                          <input type="text" className="hub-input" value={form.roleTitle} onChange={(event) => setForm({ ...form, roleTitle: event.target.value })} placeholder="e.g. Head Barista, Shift Manager" />
                         </div>
                         <div className="hub-form-group">
                           <label>Branch scope</label>
@@ -891,7 +891,7 @@ export default function UsersPage() {
                       <div className="hub-form-group" style={{ marginTop: 16 }}>
                         <div className="hub-toggle-group">
                           <input type="checkbox" checked={form.showInCatalog} onChange={(event) => setForm({ ...form, showInCatalog: event.target.checked })} />
-                          <span>Show this staff member in salon catalog / expert listing</span>
+                          <span>Show this staff member in cafe catalog / expert listing</span>
                         </div>
                       </div>
                       <div style={{ marginTop: 20, padding: 16, border: '1px solid #dbeafe', borderRadius: 10, background: '#f8fbff' }}>
@@ -1234,7 +1234,7 @@ export default function UsersPage() {
 
                 <div className="hub-form-group" style={{ marginBottom: 16 }}>
                   <label>Role Title (Visible designation)</label>
-                  <input type="text" className="hub-input" value={form.roleTitle} onChange={e => setForm({ ...form, roleTitle: e.target.value })} placeholder="e.g. Senior Stylist, Floor Manager" />
+                  <input type="text" className="hub-input" value={form.roleTitle} onChange={e => setForm({ ...form, roleTitle: e.target.value })} placeholder="e.g. Head Barista, Shift Manager" />
                 </div>
 
                 <div className="hub-form-group" style={{ marginBottom: 16 }}>
@@ -1265,7 +1265,7 @@ export default function UsersPage() {
                 <div className="hub-form-group" style={{ marginBottom: 16 }}>
                   <div className="hub-toggle-group">
                     <input type="checkbox" checked={form.showInCatalog} onChange={(event) => setForm({ ...form, showInCatalog: event.target.checked })} />
-                    <span>Show this staff member in salon catalog / expert listing</span>
+                    <span>Show this staff member in cafe catalog / expert listing</span>
                   </div>
                 </div>
 

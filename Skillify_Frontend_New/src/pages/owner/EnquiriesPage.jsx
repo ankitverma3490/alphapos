@@ -223,7 +223,7 @@ export default function EnquiriesPage() {
 
   // Convert to customer logic
   const handleConvertToCustomer = async (enquiry) => {
-    if (!window.confirm(`Convert ${enquiry.name} to a salon customer?`)) return;
+    if (!window.confirm(`Convert ${enquiry.name} to a cafe customer?`)) return;
     try {
       await api.post(`/owner/enquiries/${enquiry.id}/convert-to-customer`, { branchId: selectedBranchId || null });
       setStatus({ error: "", success: `${enquiry.name} has been converted to a Customer successfully!` });
@@ -612,7 +612,7 @@ export default function EnquiriesPage() {
                   <tbody>
                     {filteredRows.map((row) => (
                       <tr key={row.id}>
-                        <td>{new Date(row.createdAt).toLocaleDateString("en-IN", { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                        <td>{new Date(row.createdAt).toLocaleDateString("en-NZ", { day: '2-digit', month: 'short', year: 'numeric' })}</td>
                         <td>
                           <strong>{row.name}</strong>
                           {row.notes && <div style={{ fontSize: "12px", color: "#64748b", fontWeight: "normal", marginTop: "4px" }}>{row.notes}</div>}

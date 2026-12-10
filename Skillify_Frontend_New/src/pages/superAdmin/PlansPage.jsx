@@ -122,7 +122,7 @@ export default function PlansPage() {
         <div className="item-head">
           <div>
             <h1 style={{ marginTop: 0 }}>Plans</h1>
-            <p style={{ marginBottom: 0 }}>Manage pricing tiers, limits, and feature access for every salon subscription.</p>
+            <p style={{ marginBottom: 0 }}>Manage pricing tiers, limits, and feature access for every cafe subscription.</p>
           </div>
           <div className="badge-row">
             <span className="badge">Total {summary.total}</span>
@@ -185,7 +185,7 @@ export default function PlansPage() {
           ) : (
             <EmptyState
               title="No pricing plans yet"
-              message="Create a first plan to start onboarding salons with clear feature bundles and limits."
+              message="Create a first plan to start onboarding cafes with clear feature bundles and limits."
             />
           )}
         </div>

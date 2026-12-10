@@ -17,7 +17,7 @@ const ALL_REPORTS = [
   { key: "service_reminder", label: "Service Reminder" },
   { key: "customers", label: "Guest Collection" },
   { key: "feedback", label: "Feedback" },
-  { key: "staff_performance", label: "Stylist Revenue" },
+  { key: "staff_performance", label: "Staff Revenue" },
   { key: "monthly_sale", label: "Monthly Sale" },
   { key: "staff_attendance", label: "Staff Attendance" },
   { key: "memberships", label: "Membership Sold" },
@@ -35,7 +35,7 @@ const ALL_REPORTS = [
   { key: "complimentary", label: "Complimentary Report" },
   { key: "cancelled_invoices", label: "Cancelled Orders" },
   { key: "appointments", label: "Appointment Report" },
-  { key: "gst_returns", label: "GST Returns Report" },
+  { key: "gst_returns", label: "VAGST Returns Report" },
   { key: "guest_followups", label: "Guest Followups" },
   { key: "daily_stock", label: "Daily Stock" },
   { key: "stock_transaction", label: "Stock Transaction" },
@@ -45,7 +45,7 @@ const ALL_REPORTS = [
   { key: "consumable_tracking", label: "Consumable Tracking" },
   { key: "total_consumed", label: "Total Consumed" },
   { key: "purchase_order", label: "Purchase Order Report" },
-  { key: "gst_outwards", label: "GST Outwards Report" },
+  { key: "gst_outwards", label: "VAGST Outwards Report" },
   { key: "inventory_transaction", label: "Inventory Transaction Report" },
   { key: "pnl_report", label: "PnL Report" },
 ];
@@ -98,14 +98,14 @@ const REPORT_FILTERS = {
     { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/services", optionLabel: "name" }
   ],
   product_sales: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "productId", label: "Product", type: "select", endpoint: "/owner/inventory/products", optionLabel: "name" },
     { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Service Only" }], defaultValue: "both" },
     { key: "groupData", label: "Group Data", type: "select", options: [{ value: "none", label: "None" }, { value: "category", label: "Category" }, { value: "date", label: "Date" }], defaultValue: "none" },
     { key: "redemption", label: "Redemption", type: "select", options: [{ value: "all", label: "All" }, { value: "loyalty", label: "Loyalty" }, { value: "coupon", label: "Coupon" }, { value: "gift", label: "Gift Card" }], defaultValue: "all" }
   ],
   service_sales: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/service-categories", optionLabel: "name", defaultLabel: "All" },
     { key: "serviceId", label: "Service", type: "select", endpoint: "/owner/services", optionLabel: "name" },
     { key: "group", label: "Group", type: "select", options: [{ value: "both", label: "Both" }, { value: "product", label: "Product Only" }, { value: "service", label: "Service Only" }], defaultValue: "both" },
@@ -116,10 +116,10 @@ const REPORT_FILTERS = {
     { key: "customerId", label: "Guest", type: "select", endpoint: "/owner/customers", optionLabel: "name", defaultLabel: "All" }
   ],
   staff_performance: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   memberships: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "type", label: "Type", type: "select", options: [{ value: "all", label: "All" }, { value: "membership", label: "Membership" }, { value: "package", label: "Package" }], defaultValue: "all" },
     { key: "categoryId", label: "Category", type: "select", endpoint: "/owner/service-categories", optionLabel: "name", defaultLabel: "All" },
     { key: "upgraded", label: "Upgraded", type: "select", options: [{ value: "all", label: "All" }, { value: "yes", label: "Yes" }, { value: "no", label: "No" }], defaultValue: "all" },
@@ -127,7 +127,7 @@ const REPORT_FILTERS = {
     { key: "basedOn", label: "Based ON", type: "select", options: [{ value: "purchased", label: "Purchased" }, { value: "created", label: "Created" }], defaultValue: "purchased" }
   ],
   packages: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "packageId", label: "Packages", type: "select", endpoint: "/owner/packages", optionLabel: "name", defaultLabel: "All" }
   ],
   gift_card_sold: [],
@@ -140,7 +140,7 @@ const REPORT_FILTERS = {
   complimentary: [],
   cancelled_invoices: [],
   appointments: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" },
     { key: "status", label: "Status", type: "select", options: [{ value: "all", label: "All" }, { value: "SCHEDULED", label: "Scheduled" }, { value: "CONFIRMED", label: "Confirmed" }, { value: "COMPLETED", label: "Completed" }, { value: "CANCELLED", label: "Cancelled" }, { value: "NO_SHOW", label: "No Show" }], defaultValue: "all" },
     { key: "basedOn", label: "Based ON", type: "select", options: [{ value: "created", label: "Created" }, { value: "appointment", label: "Appointment" }], defaultValue: "created" }
   ],
@@ -174,13 +174,13 @@ const REPORT_FILTERS = {
   feedback: [],
   monthly_sale: [],
   staff_attendance: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   membership_redemption: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   package_redemption: [
-    { key: "stylistId", label: "Stylist", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
+    { key: "stylistId", label: "Staff", type: "select", endpoint: "/owner/staff-users", optionLabel: "name", defaultLabel: "All" }
   ],
   inter_store_membership: [],
   pnl_report: []
@@ -540,7 +540,7 @@ function GuestCollectionChart({ rows }) {
             <ComposedChart data={chartData} margin={{ top: 10, right: 20, left: 10, bottom: 30 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} angle={-20} textAnchor="end" interval={0} height={60} />
-              <YAxis tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(value) => `₹${value}`} />
+              <YAxis tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(value) => `NZ$${value}`} />
               <Tooltip formatter={(value) => formatMoney(value)} />
               <Bar dataKey="value" fill="#86c7a3" radius={[4, 4, 0, 0]} maxBarSize={50} />
               <Line type="monotone" dataKey="value" stroke="#f97316" strokeWidth={2} dot={{ r: 3, fill: "#f97316" }} />
@@ -734,7 +734,7 @@ function ReportChart({ reportKey, rows }) {
           {isHorizontal ? (
             <BarChart data={data} layout="vertical" margin={{ top: 10, right: 20, left: 60, bottom: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis type="number" tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => `₹${v}`} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => `NZ$${v}`} />
               <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: "#475569" }} width={150} />
               <Tooltip formatter={(value) => formatMoney(value)} />
               <Bar dataKey="value" radius={[0, 4, 4, 0]}>
@@ -747,7 +747,7 @@ function ReportChart({ reportKey, rows }) {
             <ComposedChart data={data} margin={{ top: 10, right: 20, left: 10, bottom: 30 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} angle={-20} textAnchor="end" interval={0} height={60} />
-              <YAxis tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => `₹${v}`} />
+              <YAxis tick={{ fontSize: 11, fill: "#475569" }} tickFormatter={(v) => `NZ$${v}`} />
               <Tooltip formatter={(value) => formatMoney(value)} />
               <Bar dataKey="value" fill="#86c7a3" radius={[4, 4, 0, 0]} maxBarSize={50}>
                 {data.map((entry, index) => (
@@ -768,7 +768,7 @@ function currentChartTitle(reportKey) {
     customers: "Guest wise sale",
     product_sales: "Product wise revenue",
     service_sales: "Service wise revenue",
-    staff_performance: "Stylist wise revenue",
+    staff_performance: "Staff wise revenue",
     memberships: "Membership wise revenue",
     packages: "Package wise revenue",
     gift_card_sold: "Gift Card wise sale",
@@ -797,8 +797,8 @@ function PnLStatement({ data, loading }) {
         <thead>
           <tr style={{ background: "#bfdbfe" }}>
             <th style={{ textAlign: "left" }}>Name</th>
-            <th style={{ textAlign: "right" }}>Profit (₹)</th>
-            <th style={{ textAlign: "right" }}>Loss (₹)</th>
+            <th style={{ textAlign: "right" }}>Profit (NZ$)</th>
+            <th style={{ textAlign: "right" }}>Loss (NZ$)</th>
           </tr>
         </thead>
         <tbody>
@@ -1169,7 +1169,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                   )}
                 </div>
               </div>
-              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0f172a" }}>₹ {formatVal(card.value)}</div>
+              <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0f172a" }}>NZ$ {formatVal(card.value)}</div>
             </div>
             <div style={{
               width: "40px",
@@ -1207,7 +1207,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                 {card.details.map((detail, idx) => (
                   <div key={idx} className="skillify-card-details-item">
                     <span className="skillify-card-details-label">{detail.label}</span>
-                    <div className="skillify-card-details-value">₹ {formatVal(detail.value)}</div>
+                    <div className="skillify-card-details-value">NZ$ {formatVal(detail.value)}</div>
                   </div>
                 ))}
               </div>
@@ -1234,11 +1234,11 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
             <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#10b981", borderBottom: "1px solid #f1f5f9", paddingBottom: "6px", marginBottom: "8px", marginTop: 0 }}>Revenue Sources</h3>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", margin: "6px 0", color: "#334155" }}>
               <span>Service Sale</span>
-              <span style={{ fontWeight: 600 }}>₹ {data.revenueSources.serviceSale}</span>
+              <span style={{ fontWeight: 600 }}>NZ$ {data.revenueSources.serviceSale}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", margin: "6px 0", color: "#334155", borderTop: "1px dashed #e2e8f0", paddingTop: "6px", fontWeight: "bold" }}>
               <span>Total Sale</span>
-              <span>₹ {data.revenueSources.totalSale}</span>
+              <span>NZ$ {data.revenueSources.totalSale}</span>
             </div>
           </div>
 
@@ -1247,11 +1247,11 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
             <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#ef4444", borderBottom: "1px solid #f1f5f9", paddingBottom: "6px", marginBottom: "8px", marginTop: 0 }}>Adjustments</h3>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", margin: "6px 0", color: "#334155" }}>
               <span>Discount</span>
-              <span style={{ fontWeight: 600 }}>₹ {data.adjustments.discount}</span>
+              <span style={{ fontWeight: 600 }}>NZ$ {data.adjustments.discount}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", margin: "6px 0", color: "#334155", borderTop: "1px dashed #e2e8f0", paddingTop: "6px", fontWeight: "bold" }}>
               <span>Total Redemption</span>
-              <span>₹ {data.adjustments.totalRedemption}</span>
+              <span>NZ$ {data.adjustments.totalRedemption}</span>
             </div>
           </div>
         </div>
@@ -1282,7 +1282,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
               background: "#ffffff"
             }}>
               <span style={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Offline</span>
-              <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155" }}>₹ {data.collection.offline}</span>
+              <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155" }}>NZ$ {data.collection.offline}</span>
             </div>
             {/* Online block */}
             <div style={{
@@ -1297,7 +1297,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
               gap: "4px"
             }}>
               <span style={{ fontSize: "0.7rem", color: "#065f46", fontWeight: 600 }}>Online</span>
-              <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#047857" }}>₹ {data.collection.online}</span>
+              <span style={{ fontSize: "1.1rem", fontWeight: 700, color: "#047857" }}>NZ$ {data.collection.online}</span>
             </div>
           </div>
         </div>
@@ -1348,7 +1348,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                 <div key={item.name}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "#475569", marginBottom: "3px" }}>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }}>{item.name}</span>
-                    <span style={{ fontWeight: 600 }}>₹ {item.value}</span>
+                    <span style={{ fontWeight: 600 }}>NZ$ {item.value}</span>
                   </div>
                   <div style={{ height: "6px", background: "#f1f5f9", borderRadius: "3px", overflow: "hidden" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: "#ec4899", borderRadius: "3px" }} />
@@ -1373,7 +1373,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                 <div key={item.name}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "#475569", marginBottom: "3px" }}>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }}>{item.name}</span>
-                    <span style={{ fontWeight: 600 }}>₹ {item.value}</span>
+                    <span style={{ fontWeight: 600 }}>NZ$ {item.value}</span>
                   </div>
                   <div style={{ height: "6px", background: "#f1f5f9", borderRadius: "3px", overflow: "hidden" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: "#f59e0b", borderRadius: "3px" }} />
@@ -1387,7 +1387,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
         {/* Stylist Sale Top 5 */}
         <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b", margin: 0 }}>Stylist Sale <span style={{ color: "#94a3b8", fontWeight: 500 }}>(Top 5)</span></h3>
+            <h3 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#1e293b", margin: 0 }}>Staff Sales <span style={{ color: "#94a3b8", fontWeight: 500 }}>(Top 5)</span></h3>
             <button onClick={() => onViewReport("staff_performance")} style={{ background: "#eff6ff", border: "none", color: "#2563eb", fontSize: "0.68rem", fontWeight: 700, padding: "2px 6px", borderRadius: "4px", cursor: "pointer" }}>View All</button>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -1398,7 +1398,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                 <div key={item.name}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "#475569", marginBottom: "3px" }}>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }}>{item.name}</span>
-                    <span style={{ fontWeight: 600 }}>₹ {item.value}</span>
+                    <span style={{ fontWeight: 600 }}>NZ$ {item.value}</span>
                   </div>
                   <div style={{ height: "6px", background: "#f1f5f9", borderRadius: "3px", overflow: "hidden" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: "#3b82f6", borderRadius: "3px" }} />
@@ -1426,7 +1426,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                 <div key={item.name}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "#475569", marginBottom: "3px" }}>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }}>{item.name}</span>
-                    <span style={{ fontWeight: 600 }}>₹ {item.value}</span>
+                    <span style={{ fontWeight: 600 }}>NZ$ {item.value}</span>
                   </div>
                   <div style={{ height: "6px", background: "#f1f5f9", borderRadius: "3px", overflow: "hidden" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: "#6366f1", borderRadius: "3px" }} />
@@ -1451,7 +1451,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
                 <div key={item.name}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "#475569", marginBottom: "3px" }}>
                     <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "160px" }}>{item.name}</span>
-                    <span style={{ fontWeight: 600 }}>₹ {item.value}</span>
+                    <span style={{ fontWeight: 600 }}>NZ$ {item.value}</span>
                   </div>
                   <div style={{ height: "6px", background: "#f1f5f9", borderRadius: "3px", overflow: "hidden" }}>
                     <div style={{ width: `${pct}%`, height: "100%", background: "#ec4899", borderRadius: "3px" }} />
@@ -1500,7 +1500,7 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "16px" }}>
           <div style={{ borderRight: "1px solid #f1f5f9", paddingRight: "16px" }}>
             <div style={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Total Gross Sale</div>
-            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>₹ {data.averageSale.totalGrossSale}</div>
+            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>NZ$ {data.averageSale.totalGrossSale}</div>
           </div>
           <div style={{ borderRight: "1px solid #f1f5f9", paddingRight: "16px" }}>
             <div style={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Total Transactions</div>
@@ -1508,15 +1508,15 @@ function SalesSummaryDashboard({ data, loading, onViewReport }) {
           </div>
           <div style={{ borderRight: "1px solid #f1f5f9", paddingRight: "16px" }}>
             <div style={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Average Bill Value</div>
-            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>₹ {data.averageSale.avgBillValue}</div>
+            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>NZ$ {data.averageSale.avgBillValue}</div>
           </div>
           <div style={{ borderRight: "1px solid #f1f5f9", paddingRight: "16px" }}>
             <div style={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Average Service Bill Value</div>
-            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>₹ {data.averageSale.avgServiceBillValue}</div>
+            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>NZ$ {data.averageSale.avgServiceBillValue}</div>
           </div>
           <div>
             <div style={{ fontSize: "0.7rem", color: "#64748b", fontWeight: 600 }}>Average Product Bill Value</div>
-            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>₹ {data.averageSale.avgProductBillValue}</div>
+            <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#334155", marginTop: "4px" }}>NZ$ {data.averageSale.avgProductBillValue}</div>
           </div>
         </div>
       </div>

@@ -22,7 +22,7 @@ export default function LegalContentPage({ scope = "global", title, contentKey }
           businessName = response.data?.salon?.name || "Skillify";
           supportEmail = response.data?.salon?.email || "";
         } else {
-          // Global legal content from salon settings
+          // Global legal content from cafe settings
           const response = await api.get(`/public/legal${slug ? `?slug=${slug}` : ""}`);
           const data = response.data || {};
           content = data[contentKey] || "";
