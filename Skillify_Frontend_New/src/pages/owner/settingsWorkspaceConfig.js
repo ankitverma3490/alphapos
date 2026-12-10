@@ -1,5 +1,5 @@
 export const SETTINGS_WORKSPACE_SECTIONS = [
-  { key: "generic", label: "Generic Settings", to: "/admin/settings/generic", hint: "Salon defaults" },
+  { key: "generic", label: "Generic Settings", to: "/admin/settings/generic", hint: "Cafe defaults" },
   { key: "shift-management", label: "Shift Management", to: "/admin/settings/shift-management", hint: "Shift templates" },
   { key: "roster-management", label: "Roster Management", to: "/admin/settings/roster-management", hint: "Team roster" },
   { key: "tax-mapping", label: "Tax Mapping", to: "/admin/settings/tax-mapping", hint: "Rates and labels" },
@@ -18,7 +18,6 @@ export const SETTINGS_WORKSPACE_SECTIONS = [
 const legacyPathMap = {
   "/admin/settings/business": "generic",
   "/admin/settings/payments": "generic",
-  "/admin/settings/booking": "generic",
   "/admin/settings/notifications": "notification-settings",
   "/admin/settings/advanced": "access-control"
 };

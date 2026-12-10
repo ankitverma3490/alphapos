@@ -1,8 +1,8 @@
 export const ROLE_OPTIONS = [
-  { value: "SALON_OWNER", label: "Salon Owner", hint: "Full business control" },
-  { value: "MANAGER", label: "Manager", hint: "Runs daily operations" },
-  { value: "RECEPTIONIST", label: "Receptionist", hint: "Bookings and billing desk" },
-  { value: "STAFF", label: "Staff Expert", hint: "Service delivery and schedule" },
+  { value: "SALON_OWNER", label: "Cafe Owner", hint: "Full business control" },
+  { value: "MANAGER", label: "Manager", hint: "Runs daily cafe operations" },
+  { value: "RECEPTIONIST", label: "Cashier / Counter", hint: "POS orders and billing desk" },
+  { value: "STAFF", label: "Barista / Staff", hint: "Order preparation and shift schedule" },
   { value: "INVENTORY_MANAGER", label: "Inventory Manager", hint: "Stock and vendors" },
   { value: "ACCOUNTANT", label: "Accountant", hint: "Payments and finance" }
 ];
@@ -15,7 +15,6 @@ export const MODULE_GROUPS = [
     hint: "Daily customer flow and billing",
     modules: [
       { key: "dashboard", label: "Dashboard" },
-      { key: "appointments", label: "Appointments" },
       { key: "customers", label: "Customers / CRM" },
       { key: "pos", label: "POS Billing" },
       { key: "orders", label: "POS Dashboard" },
@@ -30,7 +29,7 @@ export const MODULE_GROUPS = [
     hint: "Branch setup and workforce",
     modules: [
       { key: "branches", label: "Branches" },
-      { key: "services", label: "Services" },
+      { key: "services", label: "Menu Items" },
       { key: "staff", label: "Staff / Users" },
       { key: "staffSchedule", label: "Staff Schedule" },
       { key: "attendance", label: "Attendance" }
@@ -68,7 +67,6 @@ export const MODULE_GROUPS = [
     hint: "Self-service staff pages",
     modules: [
       { key: "myDashboard", label: "My Dashboard" },
-      { key: "myAppointments", label: "My Appointments" },
       { key: "mySchedule", label: "My Schedule" },
       { key: "myAttendance", label: "My Attendance" },
       { key: "myProfile", label: "My Profile" }

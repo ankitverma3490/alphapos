@@ -55,7 +55,7 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
   const { auth } = useAuth();
   const salonId = auth?.salonId || auth?.membership?.salonId || auth?.membership?.salon?.id || "global";
   const [liveSettingsName, setLiveSettingsName] = useState(null);
-  const [format, setFormat] = useState(() => localStorage.getItem("receiptFormat") || "a4");
+  const [format, setFormat] = useState(() => localStorage.getItem("receiptFormat") || "t80");
 
   useEffect(() => {
     let active = true;
@@ -139,7 +139,7 @@ export default function PosReceipt({ invoice, salonName, salonAddress, salonPhon
   const safeInv = invoice || {};
   const items = safeInv.items || [];
   const customer = safeInv.customer || {};
-  const displaySalonName = liveSettingsName || customSalonName || salonName || auth?.membership?.salon?.name || auth?.membership?.salonName || safeInv?.salon?.name || safeInv?.branch?.name || "My Salon";
+  const displaySalonName = liveSettingsName || customSalonName || salonName || auth?.membership?.salon?.name || auth?.membership?.salonName || safeInv?.salon?.name || safeInv?.branch?.name || "My Cafe";
   const displayAddress = salonAddress || "";
   const displayPhone = salonPhone || "";
   const invDate = safeInv.createdAt ? new Date(safeInv.createdAt) : new Date();

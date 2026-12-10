@@ -54,11 +54,8 @@ export default function StorefrontLayout() {
           </nav>
           
           <div className="sf-header-actions">
-            <Link to={`/site/${salon.slug}/cart`} className="sf-btn sf-btn-secondary">
+            <Link to={`/site/${salon.slug}/cart`} className="sf-btn sf-btn-primary">
               Cart ({cart.length})
-            </Link>
-            <Link to={`/site/${salon.slug}/book`} className="sf-btn sf-btn-primary">
-              Book Appointment
             </Link>
           </div>
         </div>

@@ -510,8 +510,8 @@ export default function ServiceCategoriesPage() {
       {/* Page Header */}
       <div style={{ background: "#fff", borderBottom: "1px solid #e2e8f0", padding: "20px 28px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "#0f172a" }}>Service Catalog</h1>
-          <p style={{ margin: "4px 0 0", color: "#64748b", fontSize: 14 }}>Manage categories, subcategories and services</p>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: "#0f172a" }}>Menu Catalog</h1>
+          <p style={{ margin: "4px 0 0", color: "#64748b", fontSize: 14 }}>Manage categories, subcategories and menu items</p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe" }}>
@@ -521,7 +521,7 @@ export default function ServiceCategoriesPage() {
             {totalSubcategories} Subcategories
           </span>
           {selectedSubcategory && <span style={{ display: "inline-flex", alignItems: "center", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, background: "#fef3c7", color: "#d97706", border: "1px solid #fde68a" }}>
-            {items.length} Services
+            {items.length} Menu Items
           </span>}
         </div>
       </div>

@@ -40,8 +40,7 @@ export default function HomePage() {
           <h1>{config.heroTitle}</h1>
           <p>{config.heroSubtitle}</p>
           <div className="sf-hero-buttons">
-            <Link to={`/site/${salon.slug}/collections`} className="sf-btn sf-btn-primary">Shop Collections</Link>
-            <Link to={`/site/${salon.slug}/book`} className="sf-btn sf-btn-secondary">Book Appointment</Link>
+            <Link to={`/site/${salon.slug}/collections`} className="sf-btn sf-btn-primary">Explore Menu</Link>
           </div>
         </div>
         <div className="sf-hero-visual">

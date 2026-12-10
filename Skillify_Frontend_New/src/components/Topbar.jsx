@@ -23,7 +23,7 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
   const enabled = (key) => featureFlags[key] !== false;
   const canPos = can("pos") && enabled("pos");
   const canNotifications = true;
-  const canGlobalSearch = can("customers") || can("appointments") || can("services");
+  const canGlobalSearch = can("customers") || can("services");
   const canSettings = can("settings", "edit");
   const canProfile = can("myProfile");
 
@@ -131,7 +131,6 @@ export default function Topbar({ auth, sidebarExpanded, onToggleSidebar, onLogou
     { label: "POS", path: "/admin/pos", moduleKey: "pos", featureKey: "pos", icon: <Monitor size={14} style={{marginRight: 6}} /> },
     { label: "INVOICES", path: "/admin/invoices", moduleKey: "pos", icon: <FileText size={14} style={{marginRight: 6}} /> },
     { label: "POS DASHBOARD", path: "/admin/order-dashboard", moduleKey: "orders", featureKey: "onlineOrders", icon: <Package size={14} style={{marginRight: 6}} /> },
-    { label: "APPOINTMENT", path: "/admin/appointments", moduleKey: "appointments", featureKey: "appointments", icon: <CalendarIcon size={14} style={{marginRight: 6}} /> },
     { label: "CRM", path: "/admin/customers", moduleKey: "customers", icon: <Users size={14} style={{marginRight: 6}} /> },
     { label: "REPORTS", path: "/admin/reports", moduleKey: "reports", featureKey: "reports", icon: <BarChart2 size={14} style={{marginRight: 6}} /> },
     { label: "INVENTORY", path: "/admin/inventory", moduleKey: "inventory", featureKey: "inventory", icon: <Package size={14} style={{marginRight: 6}} /> },

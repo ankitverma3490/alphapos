@@ -45,9 +45,6 @@ const LoginPage = lazyWithRetry(() => import("./pages/LoginPage.jsx"));
 const ForgotPasswordPage = lazyWithRetry(() => import("./pages/ForgotPasswordPage.jsx"));
 const ResetPasswordPage = lazyWithRetry(() => import("./pages/ResetPasswordPage.jsx"));
 const OwnerDashboard = lazyWithRetry(() => import("./pages/owner/Dashboard.jsx"));
-const AppointmentsPage = lazyWithRetry(() => import("./pages/owner/AppointmentsPage.jsx"));
-const AppointmentDetailPage = lazyWithRetry(() => import("./pages/owner/AppointmentDetailPage.jsx"));
-const AppointmentEditPage = lazyWithRetry(() => import("./pages/owner/AppointmentEditPage.jsx"));
 const CustomersPage = lazyWithRetry(() => import("./pages/owner/CustomersPage.jsx"));
 const CustomerHistoryPage = lazyWithRetry(() => import("./pages/owner/CustomerHistoryPage.jsx"));
 const CustomerPortalSettingsPage = lazyWithRetry(() => import("./pages/owner/CustomerPortalSettingsPage.jsx"));
@@ -64,7 +61,6 @@ const InventoryPage = lazyWithRetry(() => import("./pages/owner/InventoryPage.js
 const ProductCategoriesPage = lazyWithRetry(() => import("./pages/owner/ProductCategoriesPage.jsx"));
 const MembershipsPage = lazyWithRetry(() => import("./pages/owner/MembershipsPage.jsx"));
 const ReferralProgramPage = lazyWithRetry(() => import("./pages/owner/ReferralProgramPage.jsx"));
-const MyAppointmentsPage = lazyWithRetry(() => import("./pages/owner/MyAppointmentsPage.jsx"));
 
 const MyDashboardPage = lazyWithRetry(() => import("./pages/owner/MyDashboardPage.jsx"));
 const MyAttendanceHistoryPage = lazyWithRetry(() => import("./pages/owner/MyAttendanceHistoryPage.jsx"));
@@ -133,7 +129,6 @@ const Protected = () => {
   const myWorkspaceItems = [
     can("myDashboard") && { label: "My Dashboard", to: "/admin/my-dashboard" },
     can("myAttendance") && { label: "My Attendance", to: "/admin/my-attendance" },
-    can("myAppointments") && { label: "My Appointments", to: "/admin/my-appointments" },
     can("mySchedule") && { label: "My Schedule", to: "/admin/my-schedule" },
     can("myProfile") && { label: "My Profile", to: "/admin/my-profile" }
   ].filter(Boolean);
@@ -145,7 +140,7 @@ const Protected = () => {
         // can("inventory") && enabled("inventory") && { label: "Products", to: "/admin/product-categories" },
         can("packages") && { label: "Packages Manage", to: "/admin/packages" },
         can("memberships") && { label: "Membership Manage", to: "/admin/memberships" },
-        can("services") && { label: "Services", to: "/admin/services" }
+        can("services") && { label: "Menu Items", to: "/admin/services" }
       ].filter(Boolean)
     },
     {
@@ -225,7 +220,6 @@ const Protected = () => {
         can("dashboard") && { label: "Home / Dashboard", to: "/admin/dashboard" },
         can("pos") && { label: "POS", to: "/admin/pos" },
         can("orders") && enabled("onlineOrders") && { label: "POS Dashboard", to: "/admin/pos-dashboard" },
-        can("appointments") && enabled("appointments") && { label: "Appointments", to: "/admin/appointments" },
         can("customers") && { label: "CRM", to: "/admin/customers" },
         can("reports") && enabled("reports") && { label: "Reports", to: "/admin/reports" },
         can("inventory") && enabled("inventory") && { label: "Inventory", to: "/admin/inventory" },
@@ -247,10 +241,10 @@ const Protected = () => {
   const manageGroups = [
     {
       label: "Manage",
-      hint: "Salon lifecycle",
+      hint: "Cafe lifecycle",
       items: [
         ...(isOwner ? [{ label: "Branches", to: "/admin/branches" }] : []),
-        { label: "Services", to: "/admin/services" },
+        { label: "Menu Items", to: "/admin/services" },
         {
           label: "Staff & Roles",
           to: "/admin/users"
@@ -392,9 +386,6 @@ export default function App() {
             <Route path="/customer" element={<CustomerPortalPage />} />
             <Route path="/customer/home" element={<CustomerPortalPage />} />
             <Route path="/customer/profile" element={<CustomerPortalPage />} />
-            <Route path="/customer/bookings" element={<CustomerPortalPage />} />
-            <Route path="/customer/appointments" element={<CustomerPortalPage />} />
-            <Route path="/customer/appointments/:id" element={<CustomerPortalPage />} />
             <Route path="/customer/invoices" element={<CustomerPortalPage />} />
             <Route path="/customer/invoices/:id" element={<CustomerPortalPage />} />
             <Route path="/customer/packages" element={<CustomerPortalPage />} />
@@ -415,7 +406,6 @@ export default function App() {
               <Route path="terms" element={<LegalContentPage scope="salon" title="Terms & Conditions" contentKey="termsAndConditions" />} />
               <Route path="privacy" element={<LegalContentPage scope="salon" title="Privacy Policy" contentKey="privacyPolicy" />} />
               <Route path="about" element={<HomePage />} /> {/* Placeholder */}
-              <Route path="book" element={<HomePage />} /> {/* Placeholder */}
             </Route>
 
             <Route path="/terms" element={<LegalContentPage scope="global" title="Terms & Conditions" contentKey="termsAndConditions" />} />
@@ -429,16 +419,11 @@ export default function App() {
             <Route element={<Protected />}>
               <Route path="/app" element={<Home />} />
               <Route path="/admin/dashboard" element={<OwnerRoute moduleKey="dashboard" element={<OwnerDashboard />} />} />
-              <Route path="/admin/appointments" element={<OwnerRoute moduleKey="appointments" featureKey="appointments" element={<AppointmentsPage />} />} />
-              <Route path="/admin/appointments/calendar" element={<OwnerRoute moduleKey="appointments" featureKey="appointments" element={<AppointmentsPage />} />} />
-              <Route path="/admin/appointments/create" element={<OwnerRoute moduleKey="appointments" featureKey="appointments" element={<AppointmentsPage />} />} />
-              <Route path="/admin/appointments/:id" element={<OwnerRoute moduleKey="appointments" featureKey="appointments" element={<AppointmentDetailPage />} />} />
-              <Route path="/admin/appointments/:id/edit" element={<OwnerRoute moduleKey="appointments" featureKey="appointments" element={<AppointmentEditPage />} />} />
               <Route path="/admin/branches" element={<OwnerRoute moduleKey="branches" ownerOnly={true} element={<BranchesPage />} />} />
               <Route path="/admin/services" element={<OwnerRoute moduleKey="services" element={<ServiceCategoriesPage />} />} />
               <Route path="/admin/service-categories" element={<OwnerRoute moduleKey="services" element={<ServiceCategoriesPage />} />} />
-              <Route path="/admin/staff-schedule" element={<OwnerRoute moduleKey="staffSchedule" featureKey="appointments" element={<StaffSchedulePage />} />} />
-              <Route path="/admin/staff-availability" element={<OwnerRoute moduleKey="staffSchedule" featureKey="appointments" element={<StaffSchedulePage />} />} />
+              <Route path="/admin/staff-schedule" element={<OwnerRoute moduleKey="staffSchedule" element={<StaffSchedulePage />} />} />
+              <Route path="/admin/staff-availability" element={<OwnerRoute moduleKey="staffSchedule" element={<StaffSchedulePage />} />} />
               <Route path="/admin/customers" element={<OwnerRoute moduleKey="customers" element={<CustomersPage />} />} />
               <Route path="/admin/customers/:id" element={<OwnerRoute moduleKey="customers" element={<CustomerHistoryPage />} />} />
               <Route path="/admin/customers/:id/timeline" element={<OwnerRoute moduleKey="customers" element={<CustomerHistoryPage />} />} />
@@ -557,8 +542,7 @@ export default function App() {
               <Route path="/admin/manage" element={<OwnerRoute moduleKey="settings" action="edit" element={<ManagePage />} />} />
               <Route path="/admin/my-dashboard" element={<StaffWorkspaceRoute moduleKey="myDashboard" element={<MyDashboardPage />} />} />
               <Route path="/admin/my-attendance" element={<StaffWorkspaceRoute moduleKey="myAttendance" featureKey="attendance" element={<MyAttendanceHistoryPage />} />} />
-              <Route path="/admin/my-appointments" element={<StaffWorkspaceRoute moduleKey="myAppointments" featureKey="appointments" element={<MyAppointmentsPage />} />} />
-              <Route path="/admin/my-schedule" element={<StaffWorkspaceRoute moduleKey="mySchedule" featureKey="appointments" element={<MySchedulePage />} />} />
+              <Route path="/admin/my-schedule" element={<StaffWorkspaceRoute moduleKey="mySchedule" element={<MySchedulePage />} />} />
               <Route path="/admin/my-profile" element={<StaffWorkspaceRoute moduleKey="myProfile" element={<MyProfilePage />} />} />
               <Route path="/branches" element={<Navigate to="/admin/branches" replace />} />
               <Route path="/services" element={<Navigate to="/admin/services" replace />} />

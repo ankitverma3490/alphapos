@@ -244,65 +244,20 @@ export default function PosDashboardPage() {
     setLoading(true);
     try {
       const queryParams = { startDate, endDate };
-      if (statusFilter && statusFilter !== "SCHEDULED") queryParams.status = statusFilter;
+      if (statusFilter) queryParams.status = statusFilter;
       if (selectedBranchId) queryParams.branchId = selectedBranchId;
 
-      const appointmentParams = {};
-      if (startDate) appointmentParams.from = startDate;
-      if (endDate) appointmentParams.to = endDate;
-      if (selectedBranchId) appointmentParams.branchId = selectedBranchId;
-
-      const [invoiceResponse, summaryResponse, appointmentResponse] = await Promise.all([
+      const [invoiceResponse, summaryResponse] = await Promise.all([
         api.get("/owner/invoices", { params: queryParams }),
-        api.get("/owner/invoices/reports/summary", { params: { startDate, endDate, ...(selectedBranchId ? { branchId: selectedBranchId } : {}) } }),
-        api.get("/owner/appointments", { params: appointmentParams }).catch(() => ({ data: { data: [] } }))
+        api.get("/owner/invoices/reports/summary", { params: { startDate, endDate, ...(selectedBranchId ? { branchId: selectedBranchId } : {}) } })
       ]);
 
-      const invoiceRows = (invoiceResponse.data?.data || invoiceResponse.data || []).map(r => ({ ...r, _type: "invoice" }));
-      const scheduledAppointments = (appointmentResponse.data?.data || appointmentResponse.data || [])
-        .filter(a => !a.convertedInvoiceId && a.status !== "CANCELLED" && a.status !== "COMPLETED" && a.status !== "NO_SHOW")
-        .map(a => ({
-          id: a.id,
-          _type: "appointment",
-          invoiceNumber: null,
-          customer: a.customer ? { id: a.customer.id, name: a.customer.name, phone: a.customer.phone } : null,
-          items: (a.items || []).map(it => ({
-            itemType: "SERVICE",
-            serviceName: it.service?.name || "Service",
-            productId: null,
-            productName: null,
-            qty: 1,
-            unitPrice: 0,
-            taxPct: 0,
-            lineTotal: 0
-          })),
-          payments: [],
-          status: "SCHEDULED",
-          total: 0,
-          createdAt: a.createdAt,
-          startedAt: a.actualStartedAt || null,
-          completedAt: a.actualCompletedAt || null,
-          appointment: { id: a.id, status: a.status },
-          appointmentData: a,
-          discount: 0,
-          notes: a.notes || "",
-          appointmentTime: a.startAt,
-          appointmentEndTime: a.endAt,
-          staffName: a.primaryStaff?.user?.name || ""
-        }));
+      const merged = (invoiceResponse.data?.data || invoiceResponse.data || [])
+        .map(r => ({ ...r, _type: "invoice" }))
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-      let merged = [...invoiceRows];
-      if (!statusFilter) {
-        merged = [...merged, ...scheduledAppointments];
-      } else if (statusFilter === "SCHEDULED") {
-        merged = [...scheduledAppointments];
-      }
-
-      merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-      const scheduledCount = scheduledAppointments.length;
       setRows(merged);
-      setSummary({ ...(summaryResponse.data || null), scheduledAppointments: scheduledCount, totalInvoices: ((summaryResponse.data?.totalInvoices) || 0) + scheduledCount });
+      setSummary(summaryResponse.data || null);
 
       if (params.id) {
         const detailResponse = await api.get(`/owner/invoices/${params.id}`);
@@ -1011,10 +966,6 @@ export default function PosDashboardPage() {
               const schedTime = isAppointment && row.appointmentTime ? new Date(row.appointmentTime).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : null;
               const schedEndTime = isAppointment && row.appointmentEndTime ? new Date(row.appointmentEndTime).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : null;
               const handleCardClick = () => {
-                if (isAppointment) {
-                  navigate(`/admin/appointments?edit=${row.id}`);
-                  return;
-                }
                 openInvoice(row.id);
               };
               return (

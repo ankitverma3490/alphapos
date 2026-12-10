@@ -775,43 +775,6 @@ export default function MyDashboardPage() {
             </div>
           )}
 
-          {/* Today's Appointments Section */}
-          <div className="glass-panel" style={{ padding: 32 }}>
-            <h3 style={{ margin: "0 0 4px 0", fontSize: 18, fontWeight: 800, color: "#1e293b", display: "flex", alignItems: "center", gap: 8 }}>
-              <CalendarCheck size={18} /> Today's Assigned Appointments
-            </h3>
-            <p style={{ margin: "0 0 20px 0", color: "#94a3b8", fontSize: 13 }}>Schedule queue for services assigned to you</p>
-            
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
-              {data.recentAppointments.map((item) => {
-                const statusColors = {
-                  SCHEDULED: { bg: "#eff6ff", color: "#2563eb", border: "#bfdbfe" },
-                  IN_PROGRESS: { bg: "#fffbeb", color: "#d97706", border: "#fde68a" },
-                  COMPLETED: { bg: "#ecfdf5", color: "#059669", border: "#a7f3d0" },
-                  CANCELLED: { bg: "#f1f5f9", color: "#475569", border: "#cbd5e1" }
-                };
-                const sc = statusColors[item.status] || statusColors.SCHEDULED;
-
-                return (
-                  <div key={item.id} className="premium-card" style={{ padding: 20, display: "flex", flexDirection: "column" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
-                      <strong style={{ fontSize: 15, color: "#1e293b", fontWeight: 700 }}>{item.customer?.name}</strong>
-                      <span style={{ background: sc.bg, color: sc.color, border: `1px solid ${sc.border}`, padding: "3px 8px", borderRadius: 12, fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>
-                        {item.status}
-                      </span>
-                    </div>
-                    <div style={{ display: "flex", gap: 6, color: "#64748b", fontSize: 12, fontWeight: 600, marginTop: "auto" }}>
-                      <span><Clock size={12} style={{ display: 'inline', marginBottom: -2, marginRight: 4 }} /> {new Date(item.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span>•</span>
-                      <span><MapPin size={12} style={{ display: 'inline', marginBottom: -2, marginRight: 4 }} /> {item.branch?.name || "Salon"}</span>
-                    </div>
-                  </div>
-                );
-              })}
-              {!data.recentAppointments.length && <EmptyState title="No assigned appointments yet" message="Your next assigned bookings will appear here as soon as they are scheduled." />}
-            </div>
-          </div>
-
           {/* Two-Column split at bottom */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 24 }}>
             

@@ -1640,14 +1640,9 @@ export default function PosPage() {
       {/* TOP BAR */}
       <div className="pos-topbar">
         <div className="pos-topbar-left">
-          <div className="pos-gender-toggles">
-            <button className={`pos-gender-btn ${posGender === "ALL" ? "active" : ""}`} onClick={() => setPosGender("ALL")}>All</button>
-            <button className={`pos-gender-btn ${posGender === "FEMALE" ? "active" : ""}`} onClick={() => setPosGender("FEMALE")}>Female</button>
-            <button className={`pos-gender-btn ${posGender === "MALE" ? "active" : ""}`} onClick={() => setPosGender("MALE")}>Male</button>
-          </div>
           <div className="pos-search-wrapper">
             <input 
-              placeholder={tab === "billing" ? "Search Service" : tab === "products" ? "Search Product" : tab === "packages" ? "Search Package" : "Search Membership"} 
+              placeholder={tab === "billing" ? "Search Menu Item" : tab === "products" ? "Search Product" : tab === "packages" ? "Search Combo / Package" : "Search Membership"} 
               value={
                   tab === 'billing' ? serviceSearch : 
                   tab === 'products' ? productSearch : 
@@ -1666,8 +1661,8 @@ export default function PosPage() {
           </div>
         </div>
         <div className="pos-topbar-right">
-          <button className={`pos-top-tab ${tab === "billing" ? "active" : ""}`} onClick={() => setTab("billing")}>Add Service</button>
-          <button className={`pos-top-tab ${tab === "products" ? "active" : ""}`} onClick={() => setTab("products")}>Add Product</button>
+          <button className={`pos-top-tab ${tab === "billing" ? "active" : ""}`} onClick={() => setTab("billing")}>Menu Items</button>
+          <button className={`pos-top-tab ${tab === "products" ? "active" : ""}`} onClick={() => setTab("products")}>Products</button>
           <button className="pos-top-tab" onClick={() => {
             if (!form.customerId) {
               setStatus({ error: "Please select a guest first.", success: "" });

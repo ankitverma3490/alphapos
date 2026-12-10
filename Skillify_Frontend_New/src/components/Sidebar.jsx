@@ -191,7 +191,6 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
                 { label: "DASHBOARD", path: "/admin/dashboard", moduleKey: "dashboard", icon: <LayoutDashboard size={15} /> },
                 { label: "POS", path: "/admin/pos", moduleKey: "pos", featureKey: "pos", icon: <Monitor size={15} /> },
                 { label: "POS DASHBOARD", path: "/admin/order-dashboard", moduleKey: "orders", featureKey: "onlineOrders", icon: <Package size={15} /> },
-                { label: "APPOINTMENT", path: isOwner ? "/admin/appointments" : "/admin/my-appointments", moduleKey: "appointments", featureKey: "appointments", icon: <CalendarIcon size={15} /> },
                 { label: "CRM", path: "/admin/customers", moduleKey: "customers", icon: <UsersIcon size={15} /> },
                 { label: "REPORTS", path: "/admin/reports", moduleKey: "reports", featureKey: "reports", icon: <BarChart2 size={15} /> },
                 { label: "INVENTORY", path: "/admin/inventory", moduleKey: "inventory", featureKey: "inventory", icon: <Package size={15} /> },
