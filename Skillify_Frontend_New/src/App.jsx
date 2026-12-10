@@ -105,7 +105,6 @@ const CheckoutPage = lazyWithRetry(() => import("./pages/storefront/CheckoutPage
 const LegalContentPage = lazyWithRetry(() => import("./pages/shared/LegalContentPage.jsx"));
 const WebsiteEditorPage = lazyWithRetry(() => import("./pages/owner/WebsiteEditorPage.jsx"));
 const ManagePage = lazyWithRetry(() => import("./pages/owner/ManagePage.jsx"));
-const MiniWebPage = lazyWithRetry(() => import("./pages/owner/MiniWebPage.jsx"));
 
 const RouteFallback = () => (
   <div className="page-shell">
@@ -209,10 +208,6 @@ const Protected = () => {
       label: "System",
       hint: "Help and config",
       items: [
-        can("settings", "view") && {
-          label: "Mini Web",
-          to: "/admin/mini-web"
-        },
         can("settings", "edit") && {
           label: "Settings",
           to: "/admin/settings/generic"
@@ -560,7 +555,6 @@ export default function App() {
               <Route path="/admin/settings/:section" element={<OwnerRoute moduleKey="settings" action="edit" element={<SettingsPage />} />} />
               <Route path="/admin/website-editor" element={<OwnerRoute moduleKey="settings" action="edit" element={<WebsiteEditorPage />} />} />
               <Route path="/admin/manage" element={<OwnerRoute moduleKey="settings" action="edit" element={<ManagePage />} />} />
-              <Route path="/admin/mini-web" element={<OwnerRoute moduleKey="settings" action="view" element={<MiniWebPage />} />} />
               <Route path="/admin/my-dashboard" element={<StaffWorkspaceRoute moduleKey="myDashboard" element={<MyDashboardPage />} />} />
               <Route path="/admin/my-attendance" element={<StaffWorkspaceRoute moduleKey="myAttendance" featureKey="attendance" element={<MyAttendanceHistoryPage />} />} />
               <Route path="/admin/my-appointments" element={<StaffWorkspaceRoute moduleKey="myAppointments" featureKey="appointments" element={<MyAppointmentsPage />} />} />

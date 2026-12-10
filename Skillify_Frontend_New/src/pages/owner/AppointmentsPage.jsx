@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import CustomDropdown from '../../components/common/CustomDropdown';
 import { useNavigate, useLocation } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Search, X, ArrowLeft, CheckCircle2, Calendar, XCircle, PlusCircle, Trash2, User, Edit3, FileText, CreditCard, Gift, Wallet, AlertCircle, Package, Users, UserCog, Tag, Phone, StickyNote, Globe } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, X, ArrowLeft, CheckCircle2, Calendar, XCircle, PlusCircle, Trash2, User, Edit3, FileText, CreditCard, Gift, Wallet, AlertCircle, Package, Users, UserCog, Tag, Phone, StickyNote } from "lucide-react";
 import { api } from "../../api/client";
 import { useSalonSettings } from "../../context/SalonSettingsContext";
 import { useBranch } from '../../context/BranchContext';
 import { formatApiError } from "../../utils/apiError";
 import PageLoader from "../../components/PageLoader";
 import AppointmentCheckoutModal from "./AppointmentCheckoutModal";
-import MiniWebRequestsTab from "./MiniWebRequestsTab";
 
 
 const APPOINTMENT_START_HOUR = 9;
@@ -112,11 +111,6 @@ export default function AppointmentsPage() {
   const location = useLocation();
   const { formatMoney } = useSalonSettings();
   const { selectedBranchId } = useBranch();
-  const [activeAppointmentsTab, setActiveAppointmentsTab] = useState(() => {
-    const params = new URLSearchParams(location.search);
-    return params.get("tab") === "mini-web" ? "mini-web" : "calendar";
-  });
-  const [pendingMiniWebCount, setPendingMiniWebCount] = useState(0);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -553,21 +547,6 @@ export default function AppointmentsPage() {
 
   useEffect(() => {
     loadContext();
-    // Fetch pending Mini Web request count for the active branch badge
-    api
-      .get("/owner/appointments", {
-        params: {
-          bookingChannel: "ONLINE_PLACEHOLDER",
-          status: "PENDING",
-          branchId: selectedBranchId || undefined,
-          take: 200
-        }
-      })
-      .then((res) => {
-        const list = Array.isArray(res.data) ? res.data : (res.data?.data || []);
-        setPendingMiniWebCount(list.length);
-      })
-      .catch(() => {});
   }, [selectedBranchId]);
 
   useEffect(() => {
@@ -1814,84 +1793,6 @@ export default function AppointmentsPage() {
       `}
       </style>
 
-      {/* Appointments View Tabs: Calendar vs Mini Web Requests */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          padding: "10px 20px",
-          background: "#ffffff",
-          borderBottom: "1px solid #e2e8f0"
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveAppointmentsTab("calendar")}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 7,
-            padding: "8px 15px",
-            borderRadius: 8,
-            border: activeAppointmentsTab === "calendar" ? "1px solid #0f172a" : "1px solid #e2e8f0",
-            background: activeAppointmentsTab === "calendar" ? "#0f172a" : "#f8fafc",
-            color: activeAppointmentsTab === "calendar" ? "#ffffff" : "#475569",
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: "pointer"
-          }}
-        >
-          <Calendar size={15} /> Calendar Schedule
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveAppointmentsTab("mini-web")}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 7,
-            padding: "8px 15px",
-            borderRadius: 8,
-            border: activeAppointmentsTab === "mini-web" ? "1px solid #0d3b26" : "1px solid #e2e8f0",
-            background: activeAppointmentsTab === "mini-web" ? "#0d3b26" : "#f8fafc",
-            color: activeAppointmentsTab === "mini-web" ? "#ffffff" : "#475569",
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: "pointer"
-          }}
-        >
-          <Globe size={15} /> Mini Web Requests
-          {pendingMiniWebCount > 0 && (
-            <span
-              style={{
-                padding: "1px 7px",
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 700,
-                background: activeAppointmentsTab === "mini-web" ? "#fbbf24" : "#fef3c7",
-                color: "#78350f"
-              }}
-            >
-              {pendingMiniWebCount}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {activeAppointmentsTab === "mini-web" ? (
-        <MiniWebRequestsTab
-          selectedBranchId={selectedBranchId}
-          staffUsers={staffUsers}
-          onPendingCountChange={setPendingMiniWebCount}
-          onApprovedOrUpdated={() => loadAppointments()}
-          onOpenInCalendar={(startAt) => {
-            if (startAt) setCurrentDate(new Date(startAt));
-            setActiveAppointmentsTab("calendar");
-          }}
-        />
-      ) : (
-        <>
       <div className="calendar-toolbar">
         <div className="date-navigator">
           <button className="nav-icon" type="button" onClick={() => handleDayChange(-1)}><ChevronLeft size={18} /></button>
@@ -2038,8 +1939,6 @@ export default function AppointmentsPage() {
           </tbody>
         </table>
       </div>
-        </>
-      )}
 
       {isCreateModalOpen && (
         <div className="slide-panel-overlay" onClick={() => setIsCreateModalOpen(false)}>

@@ -4,7 +4,7 @@ import { api } from "../../api/client";
 import EmptyState from "../../components/EmptyState";
 import PageLoader from "../../components/PageLoader";
 import { useBranch } from '../../context/BranchContext';
-import { TrendingUp, Users, ShoppingBag, CreditCard, Scissors, Receipt, Calendar, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight, Activity, Wallet, UserPlus, Globe } from "lucide-react";
+import { TrendingUp, Users, ShoppingBag, CreditCard, Scissors, Receipt, Calendar, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight, Activity, Wallet, UserPlus } from "lucide-react";
 import "./Dashboard.css";
 
 function PaginatedList({ items = [], renderItem, emptyState, title, badge, icon: Icon }) {
@@ -54,7 +54,6 @@ function PaginatedList({ items = [], renderItem, emptyState, title, badge, icon:
 export default function OwnerDashboard() {
   const { selectedBranchId, selectedBranchName } = useBranch();
   const [data, setData] = useState(null);
-  const [miniWebRequests, setMiniWebRequests] = useState([]);
   const navigate = useNavigate();
 
   const [stockPage, setStockPage] = useState(1);
@@ -69,21 +68,6 @@ export default function OwnerDashboard() {
     }).catch(() => {
       if (!active) return;
       setData({});
-    });
-    api.get("/owner/appointments", {
-      params: {
-        bookingChannel: "ONLINE_PLACEHOLDER",
-        status: "PENDING",
-        branchId: selectedBranchId || undefined,
-        take: 50
-      }
-    }).then((res) => {
-      if (!active) return;
-      const list = Array.isArray(res.data) ? res.data : (res.data?.data || []);
-      setMiniWebRequests(list);
-    }).catch(() => {
-      if (!active) return;
-      setMiniWebRequests([]);
     });
     return () => {
       active = false;
@@ -177,59 +161,6 @@ export default function OwnerDashboard() {
                   <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#0f172a", marginTop: 4 }}>{data.upcomingAppointments}</div>
                 </div>
               </div>
-            </div>
-
-            {/* Mini Web Appointment Requests (Branch-scoped) */}
-            <div
-              style={{
-                background: miniWebRequests.length > 0 ? "#fffbeb" : "#f0fdf4",
-                border: `1px solid ${miniWebRequests.length > 0 ? "#fcd34d" : "#bbf7d0"}`,
-                borderRadius: 16,
-                padding: "16px 20px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 14,
-                flexWrap: "wrap",
-                cursor: "pointer"
-              }}
-              onClick={() => navigate("/admin/appointments?tab=mini-web")}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                <div
-                  style={{
-                    background: miniWebRequests.length > 0 ? "#fef3c7" : "#dcfce7",
-                    color: miniWebRequests.length > 0 ? "#b45309" : "#15803d",
-                    padding: 12,
-                    borderRadius: 12
-                  }}
-                >
-                  <Globe size={22} />
-                </div>
-                <div>
-                  <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#0f172a" }}>
-                    Mini Web Appointment Requests
-                  </div>
-                  <div style={{ fontSize: "0.82rem", color: "#475569", marginTop: 2 }}>
-                    {miniWebRequests.length > 0
-                      ? `${miniWebRequests.length} pending request${miniWebRequests.length === 1 ? "" : "s"} awaiting stylist assignment & approval`
-                      : "All online requests for this branch are up to date"}
-                  </div>
-                </div>
-              </div>
-              <span
-                style={{
-                  background: "#0d3b26",
-                  color: "#fff",
-                  padding: "8px 14px",
-                  borderRadius: 8,
-                  fontSize: "0.8rem",
-                  fontWeight: 700,
-                  whiteSpace: "nowrap"
-                }}
-              >
-                {miniWebRequests.length > 0 ? `Review (${miniWebRequests.length}) →` : "Open Tab →"}
-              </span>
             </div>
 
             {/* Inventory Alerts */}

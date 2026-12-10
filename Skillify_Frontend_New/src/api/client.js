@@ -40,7 +40,7 @@ api.interceptors.request.use((config) => {
   if (accessToken && !config.headers.Authorization && !isAuthEndpoint) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
-  if (config.data && typeof config.data === "object" && !(config.data instanceof FormData) && !url.includes("/owner/mini-web")) {
+  if (config.data && typeof config.data === "object" && !(config.data instanceof FormData)) {
     validatePhoneFields(config.data);
     config.data = normalizePhoneFields(config.data);
   }

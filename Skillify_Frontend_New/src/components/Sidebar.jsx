@@ -195,8 +195,7 @@ export default function Sidebar({ groups, auth, onLogout, sidebarExpanded = true
                 { label: "CRM", path: "/admin/customers", moduleKey: "customers", icon: <UsersIcon size={15} /> },
                 { label: "REPORTS", path: "/admin/reports", moduleKey: "reports", featureKey: "reports", icon: <BarChart2 size={15} /> },
                 { label: "INVENTORY", path: "/admin/inventory", moduleKey: "inventory", featureKey: "inventory", icon: <Package size={15} /> },
-                { label: "TRENDS", path: "/admin/trends", moduleKey: "reports", featureKey: "reports", icon: <TrendingUp size={15} /> },
-                { label: "MINI WEB", path: "/admin/mini-web", moduleKey: "settings", icon: <Globe size={15} /> }
+                { label: "TRENDS", path: "/admin/trends", moduleKey: "reports", featureKey: "reports", icon: <TrendingUp size={15} /> }
               ].filter((tab) => can(tab.moduleKey) && (!tab.featureKey || enabled(tab.featureKey))).map((tab) => (
                 <NavLink
                   key={tab.path}
