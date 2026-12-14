@@ -255,45 +255,79 @@ const createLoginUserForSalon = async (salonId, payload) => {
 ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async (req, res) => {
   const branchId = normalizeBranchId(req.query.branchId);
   const invoiceWhere = withBranchFilter(req.salonId, branchId, req);
+  const paidInvoiceWhere = { ...invoiceWhere, status: { in: ["PAID", "PARTIAL"] } };
   const serviceWhere = { salonId: req.salonId, isActive: true, ...(branchId ? { OR: [{ branchId }, { branchId: null }] } : {}) };
   const userWhere = { salonId: req.salonId, ...(branchId ? { OR: [{ branchId }, { branchId: null }] } : {}) };
   const branchWhere = { salonId: req.salonId, isActive: true };
-  const appointmentWhere = {
-    salonId: req.salonId,
-    ...(branchId ? { branchId } : {})
-  };
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
-  const endOfDay = new Date(startOfDay);
-  endOfDay.setDate(endOfDay.getDate() + 1);
-  const activeAppointmentStatuses = ["PENDING", "CONFIRMED", "CHECKED_IN", "IN_PROGRESS"];
 
-  const [customers, services, invoices, users, branches, recentInvoices, recentCustomers, allInvoices, recentPayments, todayAppointments, upcomingAppointments, inventoryProducts] = await Promise.all([
+  const [
+    customers,
+    services,
+    invoices,
+    users,
+    branches,
+    recentInvoices,
+    recentCustomers,
+    recentPayments,
+    todayAgg,
+    monthlyAgg,
+    totalsAgg,
+    inventoryProducts
+  ] = await Promise.all([
     prisma.customer.count({ where: { salonId: req.salonId, ...(branchId ? { branchId } : {}) } }),
     prisma.service.count({ where: serviceWhere }),
     prisma.invoice.count({ where: invoiceWhere }),
     prisma.userSalon.count({ where: userWhere }),
     prisma.branch.count({ where: branchWhere }),
-    prisma.invoice.findMany({ where: invoiceWhere, take: 5, include: { customer: true, branch: true }, orderBy: { createdAt: "desc" } }),
-    prisma.customer.findMany({ where: { salonId: req.salonId, ...(branchId ? { branchId } : {}) }, take: 5, orderBy: { createdAt: "desc" } }),
-    prisma.invoice.findMany({ where: { ...invoiceWhere, status: { in: ["PAID", "PARTIAL"] } }, include: { branch: true } }),
-    prisma.payment.findMany({ where: paymentWhere(req.salonId, branchId, req), take: 5, include: { invoice: true }, orderBy: { createdAt: "desc" } }),
-    prisma.appointment.count({
-      where: {
-        ...appointmentWhere,
-        startAt: { gte: startOfDay, lt: endOfDay },
-        status: { in: activeAppointmentStatuses }
-      }
+    prisma.invoice.findMany({
+      where: invoiceWhere,
+      take: 5,
+      select: {
+        id: true,
+        invoiceNumber: true,
+        total: true,
+        paidAmount: true,
+        status: true,
+        createdAt: true,
+        customer: { select: { id: true, name: true, phone: true } },
+        branch: { select: { id: true, name: true } }
+      },
+      orderBy: { createdAt: "desc" }
     }),
-    prisma.appointment.count({
-      where: {
-        ...appointmentWhere,
-        startAt: { gte: new Date() },
-        status: { in: activeAppointmentStatuses }
-      }
+    prisma.customer.findMany({
+      where: { salonId: req.salonId, ...(branchId ? { branchId } : {}) },
+      take: 5,
+      select: { id: true, name: true, phone: true, email: true, createdAt: true },
+      orderBy: { createdAt: "desc" }
+    }),
+    prisma.payment.findMany({
+      where: paymentWhere(req.salonId, branchId, req),
+      take: 5,
+      select: {
+        id: true,
+        amount: true,
+        mode: true,
+        createdAt: true,
+        invoice: { select: { id: true, invoiceNumber: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    }),
+    prisma.invoice.aggregate({
+      where: { ...paidInvoiceWhere, createdAt: { gte: startOfDay } },
+      _sum: { total: true }
+    }),
+    prisma.invoice.aggregate({
+      where: { ...paidInvoiceWhere, createdAt: { gte: startOfMonth } },
+      _sum: { total: true }
+    }),
+    prisma.invoice.aggregate({
+      where: paidInvoiceWhere,
+      _sum: { total: true, paidAmount: true }
     }),
     prisma.product.findMany({
       where: {
@@ -301,19 +335,24 @@ ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async
         isActive: true,
         ...(branchId ? { OR: [{ branchId }, { branchId: null }, { stockMovements: { some: { branchId } } }] } : {})
       },
-      include: { category: true, branch: true }
+      select: { id: true, name: true, currentStock: true, minStock: true, unit: true, branchId: true }
     })
   ]);
 
-  const todaySales = allInvoices.filter((item) => new Date(item.createdAt) >= startOfDay).reduce((sum, item) => sum + toAmount(item.total), 0);
-  const monthlySales = allInvoices.filter((item) => new Date(item.createdAt) >= startOfMonth).reduce((sum, item) => sum + toAmount(item.total), 0);
-  const totalPaid = allInvoices.reduce((sum, item) => sum + toAmount(item.paidAmount), 0);
-  const totalDue = allInvoices.reduce((sum, item) => sum + Math.max(0, toAmount(item.total) - toAmount(item.paidAmount)), 0);
+  const todaySales = toAmount(todayAgg._sum?.total);
+  const monthlySales = toAmount(monthlyAgg._sum?.total);
+  const totalPaid = toAmount(totalsAgg._sum?.paidAmount);
+  const totalDue = Math.max(0, toAmount(totalsAgg._sum?.total) - totalPaid);
   const branchScopedProducts = await attachBranchStock(prisma, inventoryProducts, branchId);
-  const lowStockAlertCount = branchScopedProducts.filter((product) => toAmount(product.currentStock) <= toAmount(product.minStock)).length;
-  const lowStockProducts = branchScopedProducts
-    .filter((product) => toAmount(product.currentStock) <= toAmount(product.minStock))
-    .map((product) => ({ id: product.id, name: product.name, currentStock: toAmount(product.currentStock), minStock: toAmount(product.minStock), unit: product.unit || "pcs" }));
+  const lowStockList = branchScopedProducts.filter((product) => toAmount(product.currentStock) <= toAmount(product.minStock));
+  const lowStockAlertCount = lowStockList.length;
+  const lowStockProducts = lowStockList.map((product) => ({
+    id: product.id,
+    name: product.name,
+    currentStock: toAmount(product.currentStock),
+    minStock: toAmount(product.minStock),
+    unit: product.unit || "pcs"
+  }));
 
   res.json({
     customers,
@@ -325,8 +364,8 @@ ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async
     todaySales,
     monthlySales,
     paymentSummary: { totalPaid, totalDue },
-    upcomingAppointments,
-    todayAppointments,
+    upcomingAppointments: 0,
+    todayAppointments: 0,
     lowStockAlertCount,
     lowStockProducts,
     recentInvoices,
@@ -906,12 +945,15 @@ ownerRouter.get("/service-categories", requireSalonPermission("services", "view"
 ownerRouter.post("/service-categories", requireSalonPermission("services", "create"), async (req, res) => {
   const { name, parentId } = req.body;
   const branchId = normalizeBranchId(req.body.branchId);
-  if (branchId) await ensureBranch(req.salonId, branchId);
-  if (!name || name.length < 2) return res.status(400).json({ message: "Name must be at least 2 characters" });
-  const where = { salonId: req.salonId, name: name.trim(), isActive: true, parentId: parentId || null };
-  const existing = await prisma.serviceCategory.findFirst({ where });
+  const trimmedName = String(name || "").trim();
+  if (trimmedName.length < 2) return res.status(400).json({ message: "Name must be at least 2 characters" });
+  const where = { salonId: req.salonId, name: trimmedName, isActive: true, parentId: parentId || null };
+  const [, existing] = await Promise.all([
+    branchId ? ensureBranch(req.salonId, branchId) : Promise.resolve(null),
+    prisma.serviceCategory.findFirst({ where, select: { id: true } })
+  ]);
   if (existing) return res.status(409).json({ message: "Category with this name already exists" });
-  const data = { salonId: req.salonId, name: name.trim(), branchId: branchId || null };
+  const data = { salonId: req.salonId, name: trimmedName, branchId: branchId || null };
   if (parentId) data.parentId = parentId;
   res.status(201).json(await prisma.serviceCategory.create({ data, include: { children: true } }));
 });

@@ -2,6 +2,20 @@ import { verifyAccessToken } from "../lib/tokens.js";
 import { prisma } from "../lib/prisma.js";
 import { defaultOwnerPermissions } from "../lib/permissions.js";
 
+// Short-lived in-memory cache for resolved auth context to avoid 4-6 DB round-trips per API request
+const AUTH_CACHE_TTL_MS = 30_000;
+const authContextCache = new Map();
+
+export const clearAuthContextCache = (userId = null) => {
+  if (!userId) {
+    authContextCache.clear();
+    return;
+  }
+  for (const key of authContextCache.keys()) {
+    if (key.startsWith(`${userId}:`)) authContextCache.delete(key);
+  }
+};
+
 export const authMiddleware = async (req, res, next) => {
   try {
     const url = req.originalUrl || req.path || "";
@@ -16,17 +30,43 @@ export const authMiddleware = async (req, res, next) => {
     if (!token) return res.status(401).json({ message: "Authentication required" });
     const decoded = verifyAccessToken(token);
 
+    const cacheKey = `${decoded.userId}:${decoded.salonId || ""}`;
+    const cached = authContextCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      req.user = cached.user;
+      return next();
+    }
+
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      include: { memberships: true, customerProfile: true }
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        systemRole: true,
+        isActive: true,
+        memberships: {
+          where: { isArchived: false },
+          select: {
+            id: true,
+            salonId: true,
+            salonRole: true,
+            customRoleId: true,
+            branchId: true,
+            permissions: true
+          }
+        },
+        customerProfile: {
+          select: { id: true, salonId: true }
+        }
+      }
     });
     if (!user || !user.isActive) return res.status(401).json({ message: "Invalid user" });
 
     const membership = decoded.salonId
       ? user.memberships.find((m) => m.salonId === decoded.salonId)
-      : null;
-    // Fix: customer profile must match the requested salon (or any salon if no salonId in token).
-    // Previous parenthesisation was ambiguous due to JS ternary precedence with `&&`.
+      : (user.memberships[0] || null);
+
     const customerProfile = user.systemRole === "CUSTOMER"
       ? (decoded.salonId
           ? (user.customerProfile && user.customerProfile.salonId === decoded.salonId ? user.customerProfile : null)
@@ -35,21 +75,12 @@ export const authMiddleware = async (req, res, next) => {
 
     const resolvedSalonId = membership?.salonId || customerProfile?.salonId || null;
 
-    if (resolvedSalonId) {
-      const salon = await prisma.salon.findUnique({
-        where: { id: resolvedSalonId },
-        select: { status: true }
-      });
-      if (!salon || salon.status === "SUSPENDED") {
-        return res.status(403).json({ message: "Salon access suspended" });
-      }
-    }
-
+    // Fetch salon (status + name + featureFlags), subscription, and settings in a single parallel batch
     const [salon, subscription, salonSettings] = resolvedSalonId
       ? await Promise.all([
           prisma.salon.findUnique({
             where: { id: resolvedSalonId },
-            select: { name: true, featureFlags: true }
+            select: { status: true, name: true, featureFlags: true }
           }),
           prisma.subscription.findFirst({
             where: { salonId: resolvedSalonId, status: { in: ["ACTIVE", "TRIAL"] } },
@@ -62,6 +93,10 @@ export const authMiddleware = async (req, res, next) => {
           })
         ])
       : [null, null, null];
+
+    if (resolvedSalonId && (!salon || salon.status === "SUSPENDED")) {
+      return res.status(403).json({ message: "Salon access suspended" });
+    }
 
     const mergedFeatureFlags = {
       ...(subscription?.plan?.featureFlags || {}),
@@ -76,7 +111,7 @@ export const authMiddleware = async (req, res, next) => {
         : (membership.permissions || {})
       : null;
 
-    req.user = {
+    const resolvedUser = {
       id: user.id,
       userId: user.id,
       name: user.name,
@@ -105,6 +140,11 @@ export const authMiddleware = async (req, res, next) => {
           }
         : null
     };
+
+    if (authContextCache.size > 500) authContextCache.clear();
+    authContextCache.set(cacheKey, { user: resolvedUser, expiresAt: Date.now() + AUTH_CACHE_TTL_MS });
+
+    req.user = resolvedUser;
     next();
   } catch (error) {
     if (error.name === "TokenExpiredError") {

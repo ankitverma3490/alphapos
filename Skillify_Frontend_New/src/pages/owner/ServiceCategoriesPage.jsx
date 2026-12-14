@@ -208,22 +208,30 @@ export default function ServiceCategoriesPage() {
   };
 
   const addCategory = async () => {
-    if (!catInput.trim() || catInput.trim().length < 2) {
+    const trimmed = catInput.trim();
+    if (!trimmed || trimmed.length < 2) {
       setError("Category name must be at least 2 characters.");
       return;
     }
     setStatus({ error: "", success: "" });
     try {
       if (editingCatId) {
-        await api.patch(`/owner/service-categories/${editingCatId}`, { name: catInput.trim() });
+        const { data: updated } = await api.patch(`/owner/service-categories/${editingCatId}`, { name: trimmed });
+        setCategories((prev) =>
+          prev.map((c) => (c.id === editingCatId ? { ...c, name: updated?.name || trimmed } : c))
+        );
         setSuccess("Category updated.");
       } else {
-        await api.post("/owner/service-categories", { name: catInput.trim(), branchId: selectedBranchId || null });
+        const { data: created } = await api.post("/owner/service-categories", { name: trimmed, branchId: selectedBranchId || null });
+        if (created?.id) {
+          setCategories((prev) => [{ ...created, children: created.children || [], services: created.services || [] }, ...prev]);
+          setSelectedCatId(created.id);
+          setSelectedSubId("");
+        }
         setSuccess("Category added.");
       }
       setCatInput("");
       setEditingCatId("");
-      await load();
     } catch (err) {
       setError(formatApiError(err, "Could not save category"));
     }
@@ -233,8 +241,16 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       await api.patch(`/owner/service-categories/${id}/archive`);
+      setCategories((prev) =>
+        prev
+          .filter((c) => c.id !== id)
+          .map((c) => ({ ...c, children: (c.children || []).filter((sub) => sub.id !== id) }))
+      );
       if (selectedCatId === id) {
         setSelectedCatId("");
+        setSelectedSubId("");
+      }
+      if (selectedSubId === id) {
         setSelectedSubId("");
       }
       if (editingCatId === id) {
@@ -242,7 +258,6 @@ export default function ServiceCategoriesPage() {
         setCatInput("");
       }
       setSuccess("Category archived.");
-      await load();
     } catch (err) {
       setError(formatApiError(err, "Could not archive category"));
     }
@@ -253,22 +268,39 @@ export default function ServiceCategoriesPage() {
       setError("First select a category.");
       return;
     }
-    if (!subInput.trim() || subInput.trim().length < 2) {
+    const trimmed = subInput.trim();
+    if (!trimmed || trimmed.length < 2) {
       setError("Subcategory name must be at least 2 characters.");
       return;
     }
     setStatus({ error: "", success: "" });
     try {
       if (editingSubId) {
-        await api.patch(`/owner/service-categories/${editingSubId}`, { name: subInput.trim() });
+        const { data: updated } = await api.patch(`/owner/service-categories/${editingSubId}`, { name: trimmed });
+        setCategories((prev) =>
+          prev.map((c) =>
+            c.id === selectedCategory.id
+              ? { ...c, children: (c.children || []).map((s) => (s.id === editingSubId ? { ...s, name: updated?.name || trimmed } : s)) }
+              : c
+          )
+        );
         setSuccess("Subcategory updated.");
       } else {
-        await api.post("/owner/service-categories", { name: subInput.trim(), parentId: selectedCategory.id, branchId: selectedBranchId || null });
+        const { data: created } = await api.post("/owner/service-categories", { name: trimmed, parentId: selectedCategory.id, branchId: selectedBranchId || null });
+        if (created?.id) {
+          setCategories((prev) =>
+            prev.map((c) =>
+              c.id === selectedCategory.id
+                ? { ...c, children: [{ ...created, services: created.services || [] }, ...(c.children || [])] }
+                : c
+            )
+          );
+          setSelectedSubId(created.id);
+        }
         setSuccess("Subcategory added.");
       }
       setSubInput("");
       setEditingSubId("");
-      await load();
     } catch (err) {
       setError(formatApiError(err, "Could not save subcategory"));
     }
