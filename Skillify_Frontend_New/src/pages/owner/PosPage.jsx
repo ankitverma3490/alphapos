@@ -1608,7 +1608,19 @@ export default function PosPage() {
     e.preventDefault();
     setStatus({ error: "", success: "" });
     try {
-      const res = await api.post("/owner/customers", { ...newGuestForm, branchId: form.branchId || undefined });
+      const payload = {
+        name: String(newGuestForm.name || "").trim(),
+        phone: String(newGuestForm.phone || "").trim(),
+        gender: newGuestForm.gender || "FEMALE",
+        ...(newGuestForm.email?.trim() ? { email: newGuestForm.email.trim() } : {}),
+        ...(newGuestForm.dateOfBirth ? { dateOfBirth: newGuestForm.dateOfBirth } : {}),
+        ...(newGuestForm.anniversary ? { anniversary: newGuestForm.anniversary } : {}),
+        ...(newGuestForm.alternatePhone?.trim() ? { alternatePhone: newGuestForm.alternatePhone.trim() } : {}),
+        ...(newGuestForm.gst?.trim() ? { gst: newGuestForm.gst.trim() } : {}),
+        ...(newGuestForm.notes?.trim() ? { notes: newGuestForm.notes.trim() } : {}),
+        ...(form.branchId ? { branchId: form.branchId } : {})
+      };
+      const res = await api.post("/owner/customers", payload);
       setGuestSearchInput(res.data.name);
       setForm(c => ({ ...c, customerId: res.data.id }));
       setShowAddGuestModal(false);

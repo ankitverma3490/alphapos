@@ -1011,7 +1011,18 @@ export default function CustomersPage() {
     setSavingMessage("Creating Customer Profile...");
     setSaving(true);
     try {
-      await api.post("/owner/customers", { ...formData, branchId: selectedBranchId || undefined });
+      const payload = {
+        name: String(formData.name || "").trim(),
+        phone: String(formData.phone || "").trim(),
+        gender: formData.gender || "FEMALE",
+        ...(formData.email?.trim() ? { email: formData.email.trim() } : {}),
+        ...(formData.dateOfBirth ? { dateOfBirth: formData.dateOfBirth } : {}),
+        ...(formData.anniversary ? { anniversary: formData.anniversary } : {}),
+        ...(formData.alternatePhone?.trim() ? { alternatePhone: formData.alternatePhone.trim() } : {}),
+        ...(formData.gst?.trim() ? { gst: formData.gst.trim() } : {}),
+        ...(selectedBranchId ? { branchId: selectedBranchId } : {})
+      };
+      await api.post("/owner/customers", payload);
       setShowAddGuest(false);
       setFormData({
         phone: "",

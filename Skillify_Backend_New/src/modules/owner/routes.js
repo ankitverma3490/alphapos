@@ -78,7 +78,11 @@ const ensureBranch = async (salonId, branchId) => {
   return branch;
 };
 
-const normalizeDateValue = (value) => (value ? new Date(value) : null);
+const normalizeDateValue = (value) => {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
 const sanitizeTagList = (value) => Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean) : [];
 const buildCustomerData = (payload, salonId) => ({
   name: payload.name,
