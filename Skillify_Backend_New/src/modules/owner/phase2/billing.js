@@ -430,8 +430,8 @@ export const registerBillingRoutes = (ownerRouter) => {
       ...(Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {}),
       ...(q ? {
         OR: [
-          { invoiceNumber: { contains: q } },
-          { customer: { is: { name: { contains: q } } } }
+          { invoiceNumber: { contains: q, mode: "insensitive" } },
+          { customer: { is: { name: { contains: q, mode: "insensitive" } } } }
         ]
       } : {})
     };

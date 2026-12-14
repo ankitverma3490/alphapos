@@ -17,7 +17,9 @@ export default function InvoicesPage() {
   const navigate = useNavigate();
   const { selectedBranchId } = useBranch();
   const [rows, setRows] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [filters, setFilters] = useState({ q: "", status: "" });
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [mobileTab, setMobileTab] = useState(routeInvoiceId ? "details" : "list");
   const [paymentForm, setPaymentForm] = useState({ mode: "CASH", amount: 0, note: "" });
@@ -26,18 +28,32 @@ export default function InvoicesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
 
-  const load = async (branchId = selectedBranchId) => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(filters.q.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [filters.q]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedBranchId, debouncedQuery, filters.status]);
+
+  const load = async (branchId = selectedBranchId, page = currentPage) => {
     try {
       const params = {
         ...(branchId ? { branchId } : {}),
-        ...(filters.q ? { q: filters.q } : {}),
-        ...(filters.status ? { status: filters.status } : {})
+        ...(debouncedQuery ? { q: debouncedQuery } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+        take: itemsPerPage,
+        skip: (Math.max(1, page) - 1) * itemsPerPage
       };
       const response = await api.get("/owner/invoices", { params });
       const data = Array.isArray(response.data) ? response.data : (response.data?.data || []);
+      const total = typeof response.data?.total === "number" ? response.data.total : data.length;
       setRows(data);
+      setTotalCount(total);
       setStatus((current) => ({ ...current, loading: false, error: "" }));
-      setCurrentPage(1);
     } catch (error) {
       setStatus((current) => ({ ...current, loading: false, error: formatApiError(error, "Failed to load invoices") }));
     }
@@ -45,17 +61,21 @@ export default function InvoicesPage() {
 
   useEffect(() => {
     let active = true;
+    setStatus((current) => ({ ...current, loading: true }));
     const params = {
       ...(selectedBranchId ? { branchId: selectedBranchId } : {}),
-      ...(filters.q ? { q: filters.q } : {}),
-      ...(filters.status ? { status: filters.status } : {})
+      ...(debouncedQuery ? { q: debouncedQuery } : {}),
+      ...(filters.status ? { status: filters.status } : {}),
+      take: itemsPerPage,
+      skip: (currentPage - 1) * itemsPerPage
     };
     api.get("/owner/invoices", { params }).then((response) => {
       if (!active) return;
       const data = Array.isArray(response.data) ? response.data : (response.data?.data || []);
+      const total = typeof response.data?.total === "number" ? response.data.total : data.length;
       setRows(data);
+      setTotalCount(total);
       setStatus((current) => ({ ...current, loading: false, error: "" }));
-      setCurrentPage(1);
     }).catch((error) => {
       if (!active) return;
       setStatus((current) => ({ ...current, loading: false, error: formatApiError(error, "Failed to load invoices") }));
@@ -63,7 +83,7 @@ export default function InvoicesPage() {
     return () => {
       active = false;
     };
-  }, [selectedBranchId, filters]);
+  }, [selectedBranchId, debouncedQuery, filters.status, currentPage]);
 
   const openDetail = useCallback(async (invoiceId) => {
     try {
@@ -151,9 +171,11 @@ export default function InvoicesPage() {
     }
   };
 
-  // Pagination logic
-  const totalPages = Math.ceil(rows.length / itemsPerPage);
-  const currentRows = rows.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  // Server-side pagination logic
+  const totalPages = Math.max(1, Math.ceil(totalCount / itemsPerPage));
+  const currentRows = rows;
+  const rangeStart = totalCount === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const rangeEnd = Math.min(totalCount, (currentPage - 1) * itemsPerPage + rows.length);
 
   const handlePrint = () => {
     window.print();
@@ -284,27 +306,31 @@ export default function InvoicesPage() {
           </div>
           
           {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, paddingTop: 16, borderTop: "1px solid #e2e8f0", width: '100%', boxSizing: 'border-box' }}>
-              <span style={{ fontSize: "0.85rem", color: '#64748b', fontWeight: '500' }}>Page <strong style={{ color: '#0f172a' }}>{currentPage}</strong> of <strong style={{ color: '#0f172a' }}>{totalPages}</strong></span>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button
-                  type="button"
-                  style={{ width: '36px', height: '36px', display: "flex", alignItems: "center", justifyContent: 'center', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', opacity: currentPage === 1 ? 0.5 : 1 }}
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage(c => Math.max(1, c - 1))}
-                >
-                  <ChevronLeft size={18} color="#334155" />
-                </button>
-                <button
-                  type="button"
-                  style={{ width: '36px', height: '36px', display: "flex", alignItems: "center", justifyContent: 'center', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', opacity: currentPage === totalPages ? 0.5 : 1 }}
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage(c => Math.min(totalPages, c + 1))}
-                >
-                  <ChevronRight size={18} color="#334155" />
-                </button>
-              </div>
+          {totalCount > 0 && (
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 24, paddingTop: 16, borderTop: "1px solid #e2e8f0", width: '100%', boxSizing: 'border-box', gap: 12, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: "0.85rem", color: '#64748b', fontWeight: '500' }}>
+                Showing <strong style={{ color: '#0f172a' }}>{rangeStart}–{rangeEnd}</strong> of <strong style={{ color: '#0f172a' }}>{totalCount}</strong> • Page <strong style={{ color: '#0f172a' }}>{currentPage}</strong> of <strong style={{ color: '#0f172a' }}>{totalPages}</strong>
+              </span>
+              {totalPages > 1 && (
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    type="button"
+                    style={{ width: '36px', height: '36px', display: "flex", alignItems: "center", justifyContent: 'center', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', cursor: currentPage === 1 ? 'not-allowed' : 'pointer', opacity: currentPage === 1 ? 0.5 : 1 }}
+                    disabled={currentPage === 1 || status.loading}
+                    onClick={() => setCurrentPage(c => Math.max(1, c - 1))}
+                  >
+                    <ChevronLeft size={18} color="#334155" />
+                  </button>
+                  <button
+                    type="button"
+                    style={{ width: '36px', height: '36px', display: "flex", alignItems: "center", justifyContent: 'center', borderRadius: '8px', border: '1px solid #cbd5e1', backgroundColor: '#fff', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer', opacity: currentPage === totalPages ? 0.5 : 1 }}
+                    disabled={currentPage === totalPages || status.loading}
+                    onClick={() => setCurrentPage(c => Math.min(totalPages, c + 1))}
+                  >
+                    <ChevronRight size={18} color="#334155" />
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
