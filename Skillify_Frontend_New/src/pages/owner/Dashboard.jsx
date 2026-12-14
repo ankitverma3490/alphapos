@@ -4,7 +4,7 @@ import { api } from "../../api/client";
 import EmptyState from "../../components/EmptyState";
 import PageLoader from "../../components/PageLoader";
 import { useBranch } from '../../context/BranchContext';
-import { TrendingUp, Users, ShoppingBag, CreditCard, Scissors, Receipt, Calendar, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight, Activity, Wallet, UserPlus } from "lucide-react";
+import { TrendingUp, Users, ShoppingBag, CreditCard, Coffee, Receipt, Calendar, AlertTriangle, CheckCircle, ChevronLeft, ChevronRight, Activity, Wallet, UserPlus } from "lucide-react";
 import "./Dashboard.css";
 
 function PaginatedList({ items = [], renderItem, emptyState, title, badge, icon: Icon }) {
@@ -51,9 +51,26 @@ function PaginatedList({ items = [], renderItem, emptyState, title, badge, icon:
   );
 }
 
+const DASHBOARD_CACHE_PREFIX = "alpha_cafe_dashboard_v1:";
+const readDashboardCache = (branchId) => {
+  try {
+    const raw = sessionStorage.getItem(`${DASHBOARD_CACHE_PREFIX}${branchId || "all"}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+const writeDashboardCache = (branchId, payload) => {
+  try {
+    sessionStorage.setItem(`${DASHBOARD_CACHE_PREFIX}${branchId || "all"}`, JSON.stringify(payload));
+  } catch {
+    // ignore storage quota errors
+  }
+};
+
 export default function OwnerDashboard() {
   const { selectedBranchId, selectedBranchName } = useBranch();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => readDashboardCache(selectedBranchId));
   const navigate = useNavigate();
 
   const [stockPage, setStockPage] = useState(1);
@@ -61,13 +78,16 @@ export default function OwnerDashboard() {
 
   useEffect(() => {
     let active = true;
+    const cached = readDashboardCache(selectedBranchId);
+    if (cached) setData(cached);
     const params = selectedBranchId ? { branchId: selectedBranchId } : {};
     api.get("/owner/dashboard", { params }).then((response) => {
       if (!active) return;
       setData(response.data);
+      writeDashboardCache(selectedBranchId, response.data);
     }).catch(() => {
       if (!active) return;
-      setData({});
+      setData((prev) => prev || {});
     });
     return () => {
       active = false;
@@ -89,7 +109,7 @@ export default function OwnerDashboard() {
     { label: "Monthly Sales", value: formatMoney(data.monthlySales), icon: Wallet, color: "#3b82f6", bg: "#eff6ff" },
     { label: "Customers", value: data.customers, icon: Users, color: "#8b5cf6", bg: "#f5f3ff" },
     { label: "Staff Users", value: data.users, icon: Activity, color: "#f59e0b", bg: "#fffbeb" },
-    { label: "Services", value: data.services, icon: Scissors, color: "#ec4899", bg: "#fdf2f8" },
+    { label: "Menu Items", value: data.services, icon: Coffee, color: "#ec4899", bg: "#fdf2f8" },
     { label: "Invoices", value: data.invoices, icon: Receipt, color: "#6366f1", bg: "#eef2ff" },
   ];
 

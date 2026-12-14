@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import CustomDropdown from '../../components/common/CustomDropdown';
-import { Scissors, Edit2, Plus, Trash2, FileSpreadsheet } from "lucide-react";
+import { Coffee, Edit2, Plus, Trash2, FileSpreadsheet } from "lucide-react";
 import { api } from "../../api/client";
 import { downloadFromApi } from "../../utils/download";
 import EmptyState from "../../components/EmptyState";
@@ -26,8 +26,8 @@ const initialServiceForm = {
   branchId: "",
   gender: "UNISEX",
   price: 0,
-  durationMin: 30,
-  taxRate: 0,
+  durationMin: 15,
+  taxRate: 15,
   commissionPct: 0,
   onlineBookingEnabled: false,
   description: "",
@@ -317,8 +317,13 @@ export default function ServiceCategoriesPage() {
         setEditingSubId("");
         setSubInput("");
       }
+      setCategories((prev) =>
+        prev.map((c) => ({
+          ...c,
+          children: (c.children || []).filter((sub) => sub.id !== id)
+        }))
+      );
       setSuccess("Subcategory archived.");
-      await load();
     } catch (err) {
       setError(formatApiError(err, "Could not archive subcategory"));
     }
@@ -327,11 +332,11 @@ export default function ServiceCategoriesPage() {
   const saveService = async (event) => {
     event.preventDefault();
     if (!serviceForm.name.trim()) {
-      setError("Service name is required.");
+      setError("Item name is required.");
       return;
     }
     if (!serviceForm.categoryId) {
-      setError("Save the service under a subcategory.");
+      setError("Save the menu item under a subcategory.");
       return;
     }
     const payload = {
@@ -340,7 +345,7 @@ export default function ServiceCategoriesPage() {
       categoryId: serviceForm.categoryId,
       gender: serviceForm.gender || "UNISEX",
       price: Number(serviceForm.price || 0),
-      durationMin: Number(serviceForm.durationMin || 30),
+      durationMin: Number(serviceForm.durationMin || 15),
       taxRate: Number(serviceForm.taxRate || 0),
       commissionPct: Number(serviceForm.commissionPct || 0),
       onlineBookingEnabled: Boolean(serviceForm.onlineBookingEnabled),
@@ -353,17 +358,39 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       if (editingServiceId) {
-        await api.patch(`/owner/services/${editingServiceId}`, payload);
-        setSuccess("Service updated.");
+        const { data: updated } = await api.patch(`/owner/services/${editingServiceId}`, payload);
+        setCategories((prev) =>
+          prev.map((c) => ({
+            ...c,
+            services: (c.services || []).map((s) => (s.id === editingServiceId ? { ...s, ...(updated || payload) } : s)),
+            children: (c.children || []).map((sub) => ({
+              ...sub,
+              services: (sub.services || []).map((s) => (s.id === editingServiceId ? { ...s, ...(updated || payload) } : s))
+            }))
+          }))
+        );
+        setSuccess("Menu item updated.");
       } else {
-        await api.post("/owner/services", payload);
-        setSuccess("Service created.");
+        const { data: created } = await api.post("/owner/services", payload);
+        if (created?.id) {
+          setCategories((prev) =>
+            prev.map((c) => ({
+              ...c,
+              services: c.id === payload.categoryId ? [created, ...(c.services || [])] : (c.services || []),
+              children: (c.children || []).map((sub) =>
+                sub.id === payload.categoryId
+                  ? { ...sub, services: [created, ...(sub.services || [])] }
+                  : sub
+              )
+            }))
+          );
+        }
+        setSuccess("Menu item created.");
       }
       setServiceModalOpen(false);
       resetServiceForm();
-      await load();
     } catch (err) {
-      setError(formatApiError(err, "Could not save service"));
+      setError(formatApiError(err, "Could not save menu item"));
     }
   };
 
@@ -371,14 +398,23 @@ export default function ServiceCategoriesPage() {
     setStatus({ error: "", success: "" });
     try {
       await api.patch(`/owner/services/${serviceId}/archive`);
-      setSuccess("Service archived.");
+      setCategories((prev) =>
+        prev.map((c) => ({
+          ...c,
+          services: (c.services || []).filter((s) => s.id !== serviceId),
+          children: (c.children || []).map((sub) => ({
+            ...sub,
+            services: (sub.services || []).filter((s) => s.id !== serviceId)
+          }))
+        }))
+      );
+      setSuccess("Menu item deleted.");
       if (editingServiceId === serviceId) {
         setServiceModalOpen(false);
         resetServiceForm();
       }
-      await load();
     } catch (err) {
-      setError(formatApiError(err, "Could not archive service"));
+      setError(formatApiError(err, "Could not delete menu item"));
     }
   };
 
@@ -701,7 +737,7 @@ export default function ServiceCategoriesPage() {
               <button type="button" onClick={handleDownloadTestExcel} style={{ padding: "7px 14px", background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe", borderRadius: 8, fontWeight: 600, cursor: "pointer", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <FileSpreadsheet size={15} /> Test Excel Sheet
               </button>
-              <button type="button" onClick={openNewService} style={{ padding: "7px 18px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13 }}>+ Add Service</button>
+              <button type="button" onClick={openNewService} style={{ padding: "7px 18px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13 }}>+ Add Menu Item</button>
             </div>
           </div>
 
@@ -709,22 +745,22 @@ export default function ServiceCategoriesPage() {
           <div style={{ padding: "12px 20px", borderBottom: "1px solid #e2e8f0", background: "#fff" }}>
             <div style={{ position: "relative" }}>
               <svg style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" }} width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-              <input placeholder="Search services..." value={svcSearch} onChange={e => setSvcSearch(e.target.value)} style={{ ...inputStyle, paddingLeft: 36, fontSize: 13 }} />
+              <input placeholder="Search menu items..." value={svcSearch} onChange={e => setSvcSearch(e.target.value)} style={{ ...inputStyle, paddingLeft: 36, fontSize: 13 }} />
             </div>
           </div>
 
-          {/* Service List */}
+          {/* Menu Item List */}
           <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px" }}>
             {!selectedSubcategory ? (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", color: "#94a3b8", gap: 12 }}>
                 <div style={{ width: 64, height: 64, background: "#f1f5f9", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Scissors size={28} color="#94a3b8" />
+                  <Coffee size={28} color="#94a3b8" />
                 </div>
                 <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "#64748b" }}>Select a subcategory</p>
-                <p style={{ margin: 0, fontSize: 13 }}>Choose from the left columns to view services</p>
+                <p style={{ margin: 0, fontSize: 13 }}>Choose from the left columns to view menu items</p>
               </div>
             ) : currentItems.length === 0 ? (
-              <EmptyState title={svcSearch ? "No matching services" : "No services yet"} message={svcSearch ? "Clear the search and try again." : "Click '+ Add Service' to add the first service."} />
+              <EmptyState title={svcSearch ? "No matching menu items" : "No menu items yet"} message={svcSearch ? "Clear the search and try again." : "Click '+ Add Menu Item' to add your first item."} />
             ) : (
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
@@ -748,10 +784,9 @@ export default function ServiceCategoriesPage() {
                       </div>
                       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                         <span style={{ background: "#eff6ff", color: "#2563eb", border: "1px solid #bfdbfe", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>NZ${Number(service.price || 0)}</span>
-                        <span style={{ background: "#f1f5f9", color: "#475569", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{service.durationMin || 30} min</span>
-                        <span style={{ background: "#f1f5f9", color: "#475569", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{service.gender || "UNISEX"}</span>
+                        {Number(service.taxRate || 0) > 0 && <span style={{ background: "#f1f5f9", color: "#475569", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>{Number(service.taxRate)}% VAGST</span>}
                         {service.isFeatured && <span style={{ background: "#fef3c7", color: "#d97706", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>★ Featured</span>}
-                        {service.onlineBookingEnabled && <span style={{ background: "#f0fdf4", color: "#16a34a", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>Online</span>}
+                        {service.isPopular && <span style={{ background: "#f0fdf4", color: "#16a34a", padding: "3px 10px", borderRadius: 20, fontSize: 12, fontWeight: 600 }}>Popular</span>}
                       </div>
                       {service.description && <p style={{ margin: "10px 0 0", color: "#64748b", fontSize: 12, lineHeight: 1.5 }}>{service.description}</p>}
                     </div>
@@ -777,7 +812,7 @@ export default function ServiceCategoriesPage() {
             {/* Modal Header */}
             <div style={{ padding: "20px 28px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f8fafc", borderTopLeftRadius: 18, borderTopRightRadius: 18 }}>
               <span style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: 8 }}>
-                {editingServiceId ? <><Edit2 size={20} color="#64748b" /> Edit Service</> : <><Plus size={20} color="#64748b" /> Create Service</>}
+                {editingServiceId ? <><Edit2 size={20} color="#64748b" /> Edit Menu Item</> : <><Plus size={20} color="#64748b" /> Create Menu Item</>}
               </span>
               <button type="button" onClick={() => setServiceModalOpen(false)} style={{ background: "#e2e8f0", border: "none", borderRadius: "50%", width: 32, height: 32, cursor: "pointer", color: "#475569", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 16, transition: "background 0.15s" }} onMouseEnter={e => e.currentTarget.style.background = "#cbd5e1"} onMouseLeave={e => e.currentTarget.style.background = "#e2e8f0"}>×</button>
             </div>
@@ -789,68 +824,42 @@ export default function ServiceCategoriesPage() {
             )}
 
             <div style={{ padding: "24px 28px", display: "grid", gap: 20 }}>
-              {/* Name */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
-                <div>
-                  <label style={labelStyle}>Service Name *</label>
-                  <input value={serviceForm.name} onChange={e => { setServiceForm(c => ({ ...c, name: e.target.value })); if (status.error) setStatus(c => ({ ...c, error: "" })); }} placeholder="e.g. Trendy Cut, Deep Cleanup..." style={inputStyle} />
-                </div>
-              </div>
-
-              {/* Subcategory + Gender */}
+              {/* Name + Subcategory */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
-                  <label style={labelStyle}>Subcategory</label>
+                  <label style={labelStyle}>Item Name *</label>
+                  <input value={serviceForm.name} onChange={e => { setServiceForm(c => ({ ...c, name: e.target.value })); if (status.error) setStatus(c => ({ ...c, error: "" })); }} placeholder="e.g. Flat White, Iced Latte, Chicken Panini..." style={inputStyle} />
+                </div>
+                <div>
+                  <label style={labelStyle}>Category / Subcategory</label>
                   <input value={selectedSubcategory ? `${selectedCategory?.name} / ${selectedSubcategory.name}` : ""} disabled style={{ ...inputStyle, background: "#f8fafc", color: "#64748b" }} />
                 </div>
-                <div>
-                  <label style={labelStyle}>Gender</label>
-                  <CustomDropdown value={serviceForm.gender} onChange={e => setServiceForm(c => ({ ...c, gender: e.target.value }))} style={inputStyle}>
-                    <option value="UNISEX">Unisex</option>
-                    <option value="FEMALE">Female</option>
-                    <option value="MALE">Male</option>
-                  </CustomDropdown>
-                </div>
               </div>
 
-              {/* Price + Duration */}
+              {/* Price + VAGST / Tax */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <div>
-                  <label style={labelStyle}>Price *</label>
-                  <input type="number" min="0" value={serviceForm.price} onChange={e => setServiceForm(c => ({ ...c, price: e.target.value }))} style={inputStyle} />
+                  <label style={labelStyle}>Price (NZ$) *</label>
+                  <input type="number" min="0" step="0.01" value={serviceForm.price} onChange={e => setServiceForm(c => ({ ...c, price: e.target.value }))} style={inputStyle} />
                 </div>
                 <div>
-                  <label style={labelStyle}>Duration</label>
-                  <CustomDropdown value={serviceForm.durationMin} onChange={e => setServiceForm(c => ({ ...c, durationMin: e.target.value }))} style={inputStyle}>
-                    {DURATION_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-                  </CustomDropdown>
-                </div>
-              </div>
-
-              {/* Tax + Commission */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-                <div>
-                  <label style={labelStyle}>Tax Rate %</label>
-                  <input type="number" min="0" value={serviceForm.taxRate} onChange={e => setServiceForm(c => ({ ...c, taxRate: e.target.value }))} style={inputStyle} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Commission %</label>
-                  <input type="number" min="0" value={serviceForm.commissionPct} onChange={e => setServiceForm(c => ({ ...c, commissionPct: e.target.value }))} style={inputStyle} />
+                  <label style={labelStyle}>VAGST / Tax Rate %</label>
+                  <input type="number" min="0" step="0.01" value={serviceForm.taxRate} onChange={e => setServiceForm(c => ({ ...c, taxRate: e.target.value }))} placeholder="15" style={inputStyle} />
                 </div>
               </div>
 
               {/* Description */}
               <div>
                 <label style={labelStyle}>Description</label>
-                <textarea rows={3} value={serviceForm.description} onChange={e => setServiceForm(c => ({ ...c, description: e.target.value }))} placeholder="Optional service notes..." style={{ ...inputStyle, resize: "vertical" }} />
+                <textarea rows={3} value={serviceForm.description} onChange={e => setServiceForm(c => ({ ...c, description: e.target.value }))} placeholder="Optional item notes (e.g. ingredients, size, dietary/allergen info)..." style={{ ...inputStyle, resize: "vertical" }} />
               </div>
 
-              {/* Consumables */}
+              {/* Ingredients / Recipe Stock */}
               <div style={{ background: "#f8fafc", padding: "16px 20px", borderRadius: 10, border: "1px solid #e2e8f0" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div>
-                    <label style={{ ...labelStyle, marginBottom: 0 }}>Consumables</label>
-                    <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Add consumable products used by this service</div>
+                    <label style={{ ...labelStyle, marginBottom: 0 }}>Ingredients / Recipe Stock</label>
+                    <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>Optional: auto-deduct raw ingredients (e.g. milk, beans, cups) when this item is sold</div>
                   </div>
                   <button type="button" onClick={() => setServiceForm({...serviceForm, consumables: [...(serviceForm.consumables || []), { productId: "", reqdQty: 0, productName: "", variation: "" }]})} style={{ background: "#0f172a", color: "#fff", border: "none", borderRadius: 6, padding: "5px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>+ Add</button>
                 </div>
@@ -860,14 +869,14 @@ export default function ServiceCategoriesPage() {
                       <div key={idx} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px 14px", marginBottom: 8 }}>
                         <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
                           <div style={{ flex: "2 1 120px" }}>
-                            <label style={{ ...labelStyle, fontSize: 11, marginBottom: 4 }}>Product</label>
+                            <label style={{ ...labelStyle, fontSize: 11, marginBottom: 4 }}>Ingredient / Supply</label>
                             <CustomDropdown value={c.productId} onChange={e => {
                               const ni = [...consumables];
                               const pr = products.find(p => p.id === e.target.value);
                               ni[idx] = {...ni[idx], productId: e.target.value, productName: pr?.name || ""};
                               setServiceForm({...serviceForm, consumables: ni});
                             }} style={{ ...inputStyle, padding: "8px 12px", fontSize: 13 }}>
-                              <option value="">Select product</option>
+                              <option value="">Select ingredient</option>
                               {products.filter(p => p.isActive && p.productType === "CONSUMABLE").map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                             </CustomDropdown>
                           </div>
@@ -887,12 +896,12 @@ export default function ServiceCategoriesPage() {
                       </div>
                     ));
                 })()}
-                {!(serviceForm.consumables || []).length && <p style={{ margin: 0, fontSize: 13, color: "#94a3b8", fontStyle: "italic" }}>No consumables added</p>}
+                {!(serviceForm.consumables || []).length && <p style={{ margin: 0, fontSize: 13, color: "#94a3b8", fontStyle: "italic" }}>No ingredients linked</p>}
               </div>
 
-              {/* Service Image */}
+              {/* Item Image */}
               <div>
-                <label style={labelStyle}>Service Image</label>
+                <label style={labelStyle}>Item Image</label>
                 <div style={{ display: "flex", gap: 10 }}>
                   {serviceForm.imageUrl ? (
                     serviceForm.imageUrl === "uploading" ? (
@@ -941,9 +950,8 @@ export default function ServiceCategoriesPage() {
               {/* Toggles */}
               <div style={{ display: "flex", gap: 24, flexWrap: "wrap", padding: "12px 0", borderTop: "1px solid #f1f5f9" }}>
                 {[
-                  { key: "onlineBookingEnabled", label: "Enable Online Booking" },
-                  { key: "isFeatured", label: "Featured" },
-                  { key: "isPopular", label: "Popular" }
+                  { key: "isFeatured", label: "Featured Special" },
+                  { key: "isPopular", label: "Popular Item" }
                 ].map(({ key, label }) => (
                   <label key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600, color: "#334155", fontSize: 14, cursor: "pointer" }}>
                     <input type="checkbox" checked={serviceForm[key]} onChange={e => setServiceForm(c => ({ ...c, [key]: e.target.checked }))} style={{ width: 16, height: 16, accentColor: "#2563eb" }} />
@@ -957,7 +965,7 @@ export default function ServiceCategoriesPage() {
             <div style={{ padding: "16px 28px", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "flex-end", gap: 12, background: "#f8fafc", borderBottomLeftRadius: 18, borderBottomRightRadius: 18 }}>
               <button type="button" onClick={() => setServiceModalOpen(false)} style={{ padding: "10px 24px", background: "#fff", color: "#334155", border: "1px solid #cbd5e1", borderRadius: 8, fontWeight: 600, cursor: "pointer", fontSize: 14 }}>Cancel</button>
               <button type="submit" style={{ padding: "10px 28px", background: "#0f172a", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 14 }}>
-                {editingServiceId ? "Save Changes" : "Create Service"}
+                {editingServiceId ? "Save Changes" : "Create Menu Item"}
               </button>
             </div>
           </form>

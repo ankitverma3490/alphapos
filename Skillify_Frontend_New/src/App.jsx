@@ -300,7 +300,9 @@ const Protected = () => {
       <div className="app-content-wrapper">
         <Topbar auth={auth} sidebarExpanded={sidebarExpanded} onToggleSidebar={() => setSidebarExpanded((current) => !current)} onLogout={logout} />
         <main className="app-main">
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
@@ -375,9 +377,8 @@ export default function App() {
 
   return (
     <>
-      <div key={location.pathname} className="route-progress active" aria-hidden="true" />
       <Suspense fallback={<RouteFallback />}>
-        <div key={location.pathname} className="route-stage">
+        <div className="route-stage">
           <Routes location={location}>
             <Route path="/" element={<Navigate to="/login" replace />} />
 

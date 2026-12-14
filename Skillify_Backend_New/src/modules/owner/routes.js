@@ -252,38 +252,42 @@ const createLoginUserForSalon = async (salonId, payload) => {
   return { status: 201, body: { membership: created } };
 };
 
+const DASHBOARD_CACHE_TTL_MS = 10_000;
+const dashboardResponseCache = new Map();
+
 ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async (req, res) => {
   const branchId = normalizeBranchId(req.query.branchId);
+  const scopedBranchId =
+    req?.user?.salonRole && req.user.salonRole !== "SALON_OWNER" && req.user.branchId
+      ? req.user.branchId
+      : branchId;
+  const cacheKey = `${req.salonId}:${scopedBranchId || "all"}`;
+  const cached = dashboardResponseCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return res.json(cached.payload);
+  }
+
   const invoiceWhere = withBranchFilter(req.salonId, branchId, req);
-  const paidInvoiceWhere = { ...invoiceWhere, status: { in: ["PAID", "PARTIAL"] } };
-  const serviceWhere = { salonId: req.salonId, isActive: true, ...(branchId ? { OR: [{ branchId }, { branchId: null }] } : {}) };
-  const userWhere = { salonId: req.salonId, ...(branchId ? { OR: [{ branchId }, { branchId: null }] } : {}) };
-  const branchWhere = { salonId: req.salonId, isActive: true };
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
-  const [
-    customers,
-    services,
-    invoices,
-    users,
-    branches,
-    recentInvoices,
-    recentCustomers,
-    recentPayments,
-    todayAgg,
-    monthlyAgg,
-    totalsAgg,
-    inventoryProducts
-  ] = await Promise.all([
-    prisma.customer.count({ where: { salonId: req.salonId, ...(branchId ? { branchId } : {}) } }),
-    prisma.service.count({ where: serviceWhere }),
-    prisma.invoice.count({ where: invoiceWhere }),
-    prisma.userSalon.count({ where: userWhere }),
-    prisma.branch.count({ where: branchWhere }),
+  // Collapse 8 counts + invoice aggregates into ONE SQL round-trip + 4 lightweight parallel queries (5 total = 1 pool wave)
+  const [summaryRows, recentInvoices, recentCustomers, recentPayments, inventoryProducts] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT
+        (SELECT COUNT(*)::int FROM "Customer" WHERE "salonId" = ${req.salonId} AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId})) AS customers,
+        (SELECT COUNT(*)::int FROM "Service" WHERE "salonId" = ${req.salonId} AND "isActive" = true AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId} OR "branchId" IS NULL)) AS services,
+        (SELECT COUNT(*)::int FROM "Invoice" WHERE "salonId" = ${req.salonId} AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId})) AS invoices,
+        (SELECT COUNT(*)::int FROM "UserSalon" WHERE "salonId" = ${req.salonId} AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId} OR "branchId" IS NULL)) AS users,
+        (SELECT COUNT(*)::int FROM "Branch" WHERE "salonId" = ${req.salonId} AND "isActive" = true) AS branches,
+        COALESCE((SELECT SUM("total") FROM "Invoice" WHERE "salonId" = ${req.salonId} AND "status" IN ('PAID', 'PARTIAL') AND "createdAt" >= ${startOfDay} AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId})), 0)::float8 AS "todaySales",
+        COALESCE((SELECT SUM("total") FROM "Invoice" WHERE "salonId" = ${req.salonId} AND "status" IN ('PAID', 'PARTIAL') AND "createdAt" >= ${startOfMonth} AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId})), 0)::float8 AS "monthlySales",
+        COALESCE((SELECT SUM("paidAmount") FROM "Invoice" WHERE "salonId" = ${req.salonId} AND "status" IN ('PAID', 'PARTIAL') AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId})), 0)::float8 AS "totalPaid",
+        COALESCE((SELECT SUM("total") FROM "Invoice" WHERE "salonId" = ${req.salonId} AND "status" IN ('PAID', 'PARTIAL') AND (${scopedBranchId}::text IS NULL OR "branchId" = ${scopedBranchId})), 0)::float8 AS "totalBilled"
+    `,
     prisma.invoice.findMany({
       where: invoiceWhere,
       take: 5,
@@ -300,7 +304,7 @@ ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async
       orderBy: { createdAt: "desc" }
     }),
     prisma.customer.findMany({
-      where: { salonId: req.salonId, ...(branchId ? { branchId } : {}) },
+      where: { salonId: req.salonId, ...(scopedBranchId ? { branchId: scopedBranchId } : {}) },
       take: 5,
       select: { id: true, name: true, phone: true, email: true, createdAt: true },
       orderBy: { createdAt: "desc" }
@@ -317,33 +321,22 @@ ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async
       },
       orderBy: { createdAt: "desc" }
     }),
-    prisma.invoice.aggregate({
-      where: { ...paidInvoiceWhere, createdAt: { gte: startOfDay } },
-      _sum: { total: true }
-    }),
-    prisma.invoice.aggregate({
-      where: { ...paidInvoiceWhere, createdAt: { gte: startOfMonth } },
-      _sum: { total: true }
-    }),
-    prisma.invoice.aggregate({
-      where: paidInvoiceWhere,
-      _sum: { total: true, paidAmount: true }
-    }),
     prisma.product.findMany({
       where: {
         salonId: req.salonId,
         isActive: true,
-        ...(branchId ? { OR: [{ branchId }, { branchId: null }, { stockMovements: { some: { branchId } } }] } : {})
+        ...(scopedBranchId ? { OR: [{ branchId: scopedBranchId }, { branchId: null }, { stockMovements: { some: { branchId: scopedBranchId } } }] } : {})
       },
-      select: { id: true, name: true, currentStock: true, minStock: true, unit: true, branchId: true }
+      select: { id: true, salonId: true, name: true, currentStock: true, minStock: true, unit: true, branchId: true }
     })
   ]);
 
-  const todaySales = toAmount(todayAgg._sum?.total);
-  const monthlySales = toAmount(monthlyAgg._sum?.total);
-  const totalPaid = toAmount(totalsAgg._sum?.paidAmount);
-  const totalDue = Math.max(0, toAmount(totalsAgg._sum?.total) - totalPaid);
-  const branchScopedProducts = await attachBranchStock(prisma, inventoryProducts, branchId);
+  const s = summaryRows?.[0] || {};
+  const todaySales = toAmount(s.todaySales);
+  const monthlySales = toAmount(s.monthlySales);
+  const totalPaid = toAmount(s.totalPaid);
+  const totalDue = Math.max(0, toAmount(s.totalBilled) - totalPaid);
+  const branchScopedProducts = await attachBranchStock(prisma, inventoryProducts, scopedBranchId);
   const lowStockList = branchScopedProducts.filter((product) => toAmount(product.currentStock) <= toAmount(product.minStock));
   const lowStockAlertCount = lowStockList.length;
   const lowStockProducts = lowStockList.map((product) => ({
@@ -354,12 +347,12 @@ ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async
     unit: product.unit || "pcs"
   }));
 
-  res.json({
-    customers,
-    services,
-    invoices,
-    users,
-    branches,
+  const payload = {
+    customers: Number(s.customers || 0),
+    services: Number(s.services || 0),
+    invoices: Number(s.invoices || 0),
+    users: Number(s.users || 0),
+    branches: Number(s.branches || 0),
     branchFilter: branchId,
     todaySales,
     monthlySales,
@@ -371,7 +364,11 @@ ownerRouter.get("/dashboard", requireSalonPermission("dashboard", "view"), async
     recentInvoices,
     recentCustomers,
     recentPayments
-  });
+  };
+
+  if (dashboardResponseCache.size > 200) dashboardResponseCache.clear();
+  dashboardResponseCache.set(cacheKey, { payload, expiresAt: Date.now() + DASHBOARD_CACHE_TTL_MS });
+  res.json(payload);
 });
 
 ownerRouter.get("/global-search", requireSalonPermission("customers", "view"), async (req, res) => {
