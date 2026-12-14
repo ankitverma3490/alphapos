@@ -18,14 +18,12 @@ const getAffiliateServiceCreditValue = (advancedSettings = {}) => {
   return value > 0 ? value : 1;
 };
 
-export const createInvoiceNumber = async (tx, salonId, branchId) => {
-  // Concurrency-safe invoice number generation: append a short random suffix to
-  // avoid the read-then-write race that used to produce duplicate `invoiceNumber`
-  // errors under concurrent invoice creation. The `@unique` constraint on
-  // `invoiceNumber` would otherwise cause one of the two concurrent inserts
-  // to fail with a 500. Prefix is preserved for human-readable invoices.
-  const settings = await getSalonSetting(tx, salonId, branchId);
-  const prefix = settings?.invoicePrefix || "INV";
+export const createInvoiceNumber = async (tx, salonId, branchId, knownPrefix = null) => {
+  let prefix = knownPrefix;
+  if (!prefix) {
+    const settings = await getSalonSetting(tx, salonId, branchId);
+    prefix = settings?.invoicePrefix || "INV";
+  }
   const dateKey = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const random = crypto.randomBytes(2).toString("hex").toUpperCase();
   return `${prefix}-${dateKey}-${random}`;
@@ -125,11 +123,48 @@ const buildInvoiceNotes = ({ notes, couponCode, giftVoucherCode, loyaltyPointsUs
 };
 
 export const createPosInvoice = async ({ salonId, actorUser, body }) => {
-  await ensureScopedCustomer(salonId, body.customerId);
-  await ensureScopedBranch(salonId, body.branchId);
-  const membership = await ensureActiveCustomerMembership(salonId, body.customerId, body.appliedMembershipId);
+  const serviceIds = [...new Set((body.items || []).filter((i) => i.serviceId).map((i) => i.serviceId))];
+  const staffUserIds = [...new Set((body.items || []).filter((i) => i.staffUserId).map((i) => i.staffUserId))];
+  const productIds = [...new Set((body.items || []).filter((i) => i.productId).map((i) => i.productId))];
 
-  const salonSettings = await prisma.salonSetting.findFirst({ where: { salonId, branchId: null } });
+  const [
+    ,
+    ,
+    membership,
+    salonSettings,
+    branchSettings,
+    prefetchedServices,
+    prefetchedStaff,
+    prefetchedProducts
+  ] = await Promise.all([
+    ensureScopedCustomer(salonId, body.customerId),
+    ensureScopedBranch(salonId, body.branchId),
+    ensureActiveCustomerMembership(salonId, body.customerId, body.appliedMembershipId),
+    prisma.salonSetting.findFirst({ where: { salonId, branchId: null } }),
+    body.branchId ? prisma.salonSetting.findFirst({ where: { salonId, branchId: body.branchId } }) : Promise.resolve(null),
+    serviceIds.length
+      ? prisma.service.findMany({
+          where: { id: { in: serviceIds }, salonId, isArchived: false },
+          include: { consumables: { include: { product: true } } }
+        })
+      : Promise.resolve([]),
+    staffUserIds.length
+      ? prisma.userSalon.findMany({
+          where: { id: { in: staffUserIds }, salonId, isActive: true },
+          include: { user: true, serviceAssignments: true }
+        })
+      : Promise.resolve([]),
+    productIds.length
+      ? prisma.product.findMany({
+          where: { id: { in: productIds }, salonId, isActive: true }
+        })
+      : Promise.resolve([])
+  ]);
+
+  const serviceMap = new Map(prefetchedServices.map((s) => [s.id, s]));
+  const staffMap = new Map(prefetchedStaff.map((s) => [s.id, s]));
+  const productMap = new Map(prefetchedProducts.map((p) => [p.id, p]));
+  const resolvedInvoicePrefix = branchSettings?.invoicePrefix || salonSettings?.invoicePrefix || "INV";
   const advancedSettings = salonSettings?.advancedSettings && typeof salonSettings.advancedSettings === "object"
     ? salonSettings.advancedSettings
     : {};
@@ -159,8 +194,10 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
   for (const item of body.items) {
     const itemType = item.itemType || (item.productId ? "PRODUCT" : item.membershipPlanId ? "MEMBERSHIP" : item.packageId ? "PACKAGE" : "SERVICE");
     if (itemType === "SERVICE") {
-      const service = await ensureScopedService(salonId, item.serviceId);
-      const staffMembership = item.staffUserId ? await ensureScopedStaffMembership(salonId, item.staffUserId) : null;
+      const service = serviceMap.get(item.serviceId) || await ensureScopedService(salonId, item.serviceId);
+      const staffMembership = item.staffUserId
+        ? (staffMap.get(item.staffUserId) || await ensureScopedStaffMembership(salonId, item.staffUserId))
+        : null;
       if (staffMembership?.serviceAssignments?.length) {
         const hasAssignment = staffMembership.serviceAssignments.some((assignment) => assignment.serviceId === service.id);
         if (!hasAssignment) {
@@ -236,7 +273,14 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
     }
 
     if (itemType === "PRODUCT") {
-      const product = await ensureProduct(salonId, body.branchId, item.productId);
+      let product = productMap.get(item.productId);
+      if (!product) {
+        product = await ensureProduct(salonId, body.branchId, item.productId);
+      } else if (body.branchId && product.branchId && product.branchId !== body.branchId) {
+        const error = new Error("Product belongs to a different branch");
+        error.status = 400;
+        throw error;
+      }
       const qty = Number(item.qty || 1);
       const unitPrice = item.unitPrice != null ? toAmount(item.unitPrice) : toAmount(product.sellingPrice);
       if (!allowPriceEdit && unitPrice !== toAmount(product.sellingPrice)) {
@@ -644,8 +688,12 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
     .filter(p => p.mode !== "BALANCE")
     .reduce((sum, payment) => sum + toAmount(payment.amount), 0);
 
-  return prisma.$transaction(async (tx) => {
-    const invoiceNumber = await createInvoiceNumber(tx, salonId, body.branchId || null);
+  const isStartMode = body.mode === "start";
+  const invoiceStatus = isStartMode ? "STARTED" : normalizeStatus(initialPaidAmount, total);
+  const payablePayments = !isStartMode ? allPayments.filter((p) => p.mode !== "BALANCE") : [];
+
+  const createdInvoice = await prisma.$transaction(async (tx) => {
+    const invoiceNumber = await createInvoiceNumber(tx, salonId, body.branchId || null, resolvedInvoicePrefix);
     const invoice = await tx.invoice.create({
       data: {
         salonId,
@@ -653,8 +701,9 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
         customerId: body.customerId,
         appointmentId: body.appointmentId || null,
         invoiceNumber,
-        status: body.mode === "start" ? "STARTED" : normalizeStatus(initialPaidAmount, total),
-        startedAt: body.mode === "start" ? new Date() : null,
+        status: invoiceStatus,
+        startedAt: isStartMode ? new Date() : null,
+        completedAt: !isStartMode && invoiceStatus === "PAID" ? new Date() : null,
         subtotal,
         discount,
         tax: lineTax + extraTax,
@@ -689,20 +738,28 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
             ...(item.packageId ? { package: { connect: { id: item.packageId } } } : {}),
             ...(item.staffUserSalonId ? { staffUserSalon: { connect: { id: item.staffUserSalonId } } } : {})
           }))
-        }
+        },
+        ...(payablePayments.length > 0
+          ? {
+              payments: {
+                create: payablePayments.map((payment) => ({
+                  salonId,
+                  amount: toAmount(payment.amount),
+                  mode: payment.mode,
+                  note: payment.note || null,
+                  type: payment.type || "PAYMENT",
+                  onlineStatus: payment.onlineStatus || null,
+                  gatewayName: payment.gatewayName || null,
+                  gatewayRef: payment.gatewayRef || null
+                }))
+              }
+            }
+          : {})
       },
-      include: { items: true }
+      include: { items: true, customer: true, branch: true, payments: true }
     });
 
-    const isStartMode = body.mode === "start";
-
     if (!isStartMode) {
-    await createPaymentRows(tx, salonId, invoice.id, allPayments.filter(p => p.mode !== "BALANCE"));
-
-    const finalInvoice = await tx.invoice.findUnique({ where: { id: invoice.id } });
-    if (finalInvoice && normalizeStatus(toAmount(finalInvoice.paidAmount), toAmount(finalInvoice.total)) === "PAID") {
-      await tx.invoice.update({ where: { id: invoice.id }, data: { completedAt: new Date() } });
-    }
 
     for (const redemption of affiliateCreditRedemptions) {
       const wallet = await tx.affiliateCreditWallet.findUnique({
@@ -814,7 +871,7 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
 
     for (const item of itemDrafts) {
       if (item.itemType === "SERVICE" && item.serviceId) {
-        const svc = await tx.service.findUnique({ where: { id: item.serviceId }, include: { consumables: { include: { product: true } } } });
+        const svc = serviceMap.get(item.serviceId) || await tx.service.findUnique({ where: { id: item.serviceId }, include: { consumables: { include: { product: true } } } });
         if (svc && svc.consumables && svc.consumables.length > 0) {
           const serviceVariation = item.variation || null;
           const matchedConsumables = svc.consumables.filter(c => c.variation === serviceVariation || (serviceVariation == null && c.variation == null));
@@ -987,11 +1044,15 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
       });
     }
 
-    const currentCustomer = await tx.customer.findUnique({
-      where: { id: body.customerId },
-      select: { loyaltyPoints: true }
-    });
-    let runningLoyaltyBalance = Number(currentCustomer?.loyaltyPoints || 0);
+    const needsLoyaltyCheck = loyaltyDiscount > 0 || Boolean(loyaltyRule);
+    let runningLoyaltyBalance = 0;
+    if (needsLoyaltyCheck) {
+      const currentCustomer = await tx.customer.findUnique({
+        where: { id: body.customerId },
+        select: { loyaltyPoints: true }
+      });
+      runningLoyaltyBalance = Number(currentCustomer?.loyaltyPoints || 0);
+    }
     if (loyaltyDiscount > 0) {
       const redeemedPoints = Number(body.loyaltyPointsUsed || 0);
       if (runningLoyaltyBalance < redeemedPoints) {
@@ -1094,20 +1155,25 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
     }
     } // end !isStartMode
 
-    if (isStartMode) {
+    if (isStartMode && body.appointmentId) {
       await tx.appointment.update({
         where: { id: body.appointmentId },
         data: { convertedInvoiceId: invoice.id }
       }).catch(() => {});
     }
 
-    await logCustomerTimeline(tx, body.customerId, "INVOICE", "POS invoice created", invoice.invoiceNumber, invoice.id);
-    await refreshCustomerInsights(tx, body.customerId);
-    return tx.invoice.findUnique({
-      where: { id: invoice.id },
-      include: { items: true, customer: true, branch: true, payments: true }
-    });
+    return invoice;
   }, { timeout: 30000 });
+
+  // Run timeline logging & customer insight refresh asynchronously so POS billing responds immediately
+  Promise.all([
+    logCustomerTimeline(prisma, body.customerId, "INVOICE", "POS invoice created", createdInvoice.invoiceNumber, createdInvoice.id),
+    refreshCustomerInsights(prisma, body.customerId)
+  ]).catch((err) => {
+    console.error("Background post-invoice customer refresh failed:", err?.message || err);
+  });
+
+  return createdInvoice;
 };
 
 export const addInvoicePayment = async ({ salonId, invoiceId, amount, mode, note, actorUser }) => {

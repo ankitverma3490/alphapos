@@ -312,27 +312,33 @@ export const registerBillingRoutes = (ownerRouter) => {
     });
   });
 
+  const walkInCustomerCache = new Map();
+
   const applyWalkInDefaults = async (req) => {
     let resolvedCustomerId = String(req.body.customerId || "").trim();
     if (!resolvedCustomerId) {
-      let walkIn = await prisma.customer.findFirst({
-        where: { salonId: req.salonId, name: "Walk-in Guest" },
-        select: { id: true }
-      });
-      if (!walkIn) {
-        walkIn = await prisma.customer.create({
-          data: {
-            salonId: req.salonId,
-            branchId: req.body.branchId || null,
-            name: "Walk-in Guest",
-            phone: "+6850000000",
-            source: "WALK_IN",
-            notes: "Default walk-in cafe customer for quick POS billing"
-          },
+      resolvedCustomerId = walkInCustomerCache.get(req.salonId) || "";
+      if (!resolvedCustomerId) {
+        let walkIn = await prisma.customer.findFirst({
+          where: { salonId: req.salonId, name: "Walk-in Guest" },
           select: { id: true }
         });
+        if (!walkIn) {
+          walkIn = await prisma.customer.create({
+            data: {
+              salonId: req.salonId,
+              branchId: req.body.branchId || null,
+              name: "Walk-in Guest",
+              phone: "+6850000000",
+              source: "WALK_IN",
+              notes: "Default walk-in cafe customer for quick POS billing"
+            },
+            select: { id: true }
+          });
+        }
+        resolvedCustomerId = walkIn.id;
+        walkInCustomerCache.set(req.salonId, resolvedCustomerId);
       }
-      resolvedCustomerId = walkIn.id;
     }
 
     const defaultStaffId = req.user?.membershipId || undefined;
@@ -355,17 +361,18 @@ export const registerBillingRoutes = (ownerRouter) => {
       sendInvoiceAutomationEmails(req.salonId, invoice).catch(err => {
         console.error("Failed to send POS invoice automation emails:", err);
       });
-      // Send notifications to assigned staff
+      // Send notifications to assigned staff asynchronously so POS billing returns immediately
       if (invoice.items && Array.isArray(invoice.items)) {
         const staffIds = [...new Set(invoice.items.filter(i => i.staffUserSalonId).map(i => i.staffUserSalonId))];
-        for (const staffId of staffIds) { console.log("Creating notification for POS staff:", staffId); await 
+        for (const staffId of staffIds) {
           createStaffNotification({
             salonId: req.salonId,
             userSalonId: staffId,
             title: "New POS Assignment",
-            message: "You have been assigned to a service in a new POS invoice.",
+            message: "You have been assigned to an order in a new POS invoice.",
             type: "APPOINTMENT",
-            linkUrl: "/admin/pos/dashboard"          }).catch(err => console.error("Failed to notify staff:", err));
+            linkUrl: "/admin/pos/dashboard"
+          }).catch(err => console.error("Failed to notify staff:", err));
         }
       }
 
@@ -382,17 +389,17 @@ export const registerBillingRoutes = (ownerRouter) => {
       sendInvoiceAutomationEmails(req.salonId, invoice).catch(err => {
         console.error("Failed to send invoice automation emails:", err);
       });
-      // Send notifications to assigned staff
       if (invoice.items && Array.isArray(invoice.items)) {
         const staffIds = [...new Set(invoice.items.filter(i => i.staffUserSalonId).map(i => i.staffUserSalonId))];
-        for (const staffId of staffIds) { console.log("Creating notification for POS staff:", staffId); await 
+        for (const staffId of staffIds) {
           createStaffNotification({
             salonId: req.salonId,
             userSalonId: staffId,
             title: "New POS Assignment",
-            message: "You have been assigned to a service in a new POS invoice.",
+            message: "You have been assigned to an order in a new POS invoice.",
             type: "APPOINTMENT",
-            linkUrl: "/admin/pos/dashboard" }).catch(err => console.error("Failed to notify staff:", err));
+            linkUrl: "/admin/pos/dashboard"
+          }).catch(err => console.error("Failed to notify staff:", err));
         }
       }
 

@@ -1584,7 +1584,8 @@ export default function PosPage() {
       }));
       setPaymentManuallyEdited({ online: false, cash: false });
       setGiftCardDiscount(0);
-      await loadContext("", form.branchId);
+      // Refresh POS context in the background so the receipt modal & UI unlock immediately
+      void loadContext("", form.branchId);
     } catch (error) {
       setToastMessage({ type: "error", title: "Invoice Failed", message: formatApiError(error, "Could not create invoice") });
     } finally {
