@@ -29,22 +29,26 @@ export const requireFeatureEnabled = (featureKey) => (req, res, next) => {
 };
 
 export const requireSalonContext = async (req, res, next) => {
-  if (req.user.systemRole === "SUPER_ADMIN") return next();
-  if (req.user.salonRole === "SALON_OWNER") {
-    req.salonId = req.user.salonId;
-    return next();
-  }
   if (req.user.salonId) {
     req.salonId = req.user.salonId;
     return next();
   }
-  const ownerMembership = await prisma.userSalon.findFirst({
-    where: { userId: req.user.id, salonRole: "SALON_OWNER", isArchived: false },
-    select: { salonId: true }
-  });
-  if (ownerMembership) {
-    req.salonId = ownerMembership.salonId;
-    req.user.salonRole = "SALON_OWNER";
+  const userId = req.user.userId || req.user.id;
+  if (userId) {
+    const ownerMembership = await prisma.userSalon.findFirst({
+      where: { userId, isArchived: false },
+      select: { salonId: true, salonRole: true },
+      orderBy: { createdAt: "asc" }
+    });
+    if (ownerMembership) {
+      req.salonId = ownerMembership.salonId;
+      if (!req.user.salonRole) req.user.salonRole = ownerMembership.salonRole || "SALON_OWNER";
+      return next();
+    }
+  }
+  if (req.user.systemRole === "SUPER_ADMIN") {
+    const firstSalon = await prisma.salon.findFirst({ select: { id: true }, orderBy: { createdAt: "asc" } });
+    if (firstSalon) req.salonId = firstSalon.id;
     return next();
   }
   return res.status(403).json({ message: "Salon context required" });
