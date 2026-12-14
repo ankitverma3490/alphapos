@@ -54,8 +54,15 @@ export const MODULE_GROUPS = [
   },
   {
     title: "Platform",
-    hint: "Storefront and system configuration",
+    hint: "Marketing, messaging, and system configuration",
     modules: [
+      { key: "campaigns", label: "Campaigns" },
+      { key: "campaignTemplates", label: "Campaign Templates" },
+      { key: "campaignAnalytics", label: "Campaign Analytics" },
+      { key: "messageTemplates", label: "Message Templates" },
+      { key: "catalog", label: "Catalog" },
+      { key: "catalogAnalytics", label: "Catalog Analytics" },
+      { key: "ecommerce", label: "Online Orders" },
       { key: "customerPortalSettings", label: "Staff Portal Settings" },
       { key: "notifications", label: "Notifications" },
       { key: "whatsapp", label: "WhatsApp" },

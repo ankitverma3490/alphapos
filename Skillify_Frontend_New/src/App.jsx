@@ -147,12 +147,12 @@ const Protected = () => {
       label: "Setup",
       hint: "Branches and team",
       items: [
-        isOwner && can("branches") && { label: "Branches", to: "/admin/branches" },
+        can("branches") && { label: "Branches", to: "/admin/branches" },
         can("staff") && {
           label: "Staff Details",
           to: "/admin/users"
         },
-        isOwner && can("staff") && {
+        can("staff") && {
           label: "Roles & Permissions",
           to: "/admin/roles-permissions"
         },
@@ -277,19 +277,19 @@ const Protected = () => {
   ];
 
   const visibleGroups = [
+    ...groups,
     ...(shouldShowMyWorkspace && myWorkspaceItems.length
       ? [{
         label: "My Workspace",
         hint: "Personal pages",
-        defaultOpen: true,
+        defaultOpen: groups.length === 0,
         items: myWorkspaceItems
       }]
-      : []),
-    ...(isOwner || salonRole === "MANAGER" ? groups : [])
+      : [])
   ];
 
   return (
-    <div className={`app-shell ${!sidebarExpanded ? "sidebar-collapsed" : ""} ${!isOwner && salonRole !== "MANAGER" ? "staff-workspace" : ""}`}>
+    <div className={`app-shell ${!sidebarExpanded ? "sidebar-collapsed" : ""} ${groups.length === 0 ? "staff-workspace" : ""}`}>
       <Sidebar
         groups={visibleGroups}
         auth={auth}
@@ -431,7 +431,7 @@ export default function App() {
               <Route path="/admin/customers/:id/history" element={<OwnerRoute moduleKey="customers" element={<CustomerHistoryPage />} />} />
               <Route path="/admin/users" element={<OwnerRoute moduleKey="staff" element={<UsersPage />} />} />
               <Route path="/admin/experts" element={<OwnerRoute moduleKey="staff" element={<ExpertsPage />} />} />
-              <Route path="/admin/roles-permissions" element={<OwnerRoute moduleKey="staff" ownerOnly={true} element={<StaffRolesPage />} />} />
+              <Route path="/admin/roles-permissions" element={<OwnerRoute moduleKey="staff" element={<StaffRolesPage />} />} />
               <Route path="/admin/pos" element={<OwnerRoute moduleKey="pos" featureKey="pos" element={<PosPage />} />} />
               <Route path="/admin/pos/new" element={<OwnerRoute moduleKey="pos" featureKey="pos" element={<PosPage />} />} />
               <Route path="/admin/pos/day-closing" element={<OwnerRoute moduleKey="payments" featureKey="pos" element={<PosPage />} />} />

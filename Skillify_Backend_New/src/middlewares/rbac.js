@@ -12,9 +12,8 @@ export const requireSystemRole = (...roles) => (req, res, next) => {
 
 export const requireSalonPermission = (moduleKey, action = "view") => (req, res, next) => {
   if (req.user.systemRole === "SUPER_ADMIN" || req.user.systemRole === "SALON_OWNER" || req.user.salonRole === "SALON_OWNER") return next();
-  if (action === "delete") return res.status(403).json({ message: "Delete permission is restricted to Super Admin" });
   const perms = req.user.permissions || {};
-  const allowed = perms[moduleKey]?.includes(action);
+  const allowed = Array.isArray(perms[moduleKey]) && perms[moduleKey].includes(action);
   if (!allowed) return res.status(403).json({ message: `No permission: ${moduleKey}.${action}` });
   next();
 };

@@ -6,6 +6,7 @@ import { attachBranchStock, buildCsv } from "../../lib/phase2.js";
 import { createAuditLog } from "../../lib/phase4.js";
 import { patchRouterForAsync } from "../../lib/async-handler.js";
 import { requireAuth, requireMaintenanceAccess, requireSalonContext, requireSalonPermission } from "../../middlewares/rbac.js";
+import { clearAuthContextCache } from "../../middlewares/auth.js";
 import { schemas, validate } from "../../middlewares/validate.js";
 import multer from "multer";
 import ExcelJS from "exceljs";
@@ -150,14 +151,15 @@ const resolveMembershipPermissions = async (salonId, customRoleId, explicitPermi
     }
   }
   let base;
-  if (role) {
+  if (role && explicitPermissions && Object.keys(explicitPermissions).length > 0) {
+    base = { ...STAFF_SELF_SERVICE_DEFAULTS, ...(role.permissions || {}), ...explicitPermissions };
+  } else if (role) {
     base = { ...STAFF_SELF_SERVICE_DEFAULTS, ...(role.permissions || {}) };
   } else if (explicitPermissions && Object.keys(explicitPermissions).length > 0) {
     base = { ...STAFF_SELF_SERVICE_DEFAULTS, ...explicitPermissions };
   } else {
     base = { ...STAFF_SELF_SERVICE_DEFAULTS };
   }
-  for (const [k, v] of Object.entries(base)) { if (Array.isArray(v)) base[k] = v.filter((a) => a !== "delete"); }
   return base;
 };
 
@@ -2340,12 +2342,10 @@ ownerRouter.patch("/staff-users/:id", requireSalonPermission("staff", "edit"), v
       ifscCode: req.body.ifscCode !== undefined ? (req.body.ifscCode || null) : row.ifscCode
     }
   });
+  clearAuthContextCache(row.userId);
   res.json(updated);
 });
 ownerRouter.get("/roles-permissions", requireSalonPermission("staff", "view"), async (req, res) => {
-  if (req.user.salonRole === "MANAGER") {
-    return res.status(403).json({ message: "Roles and permissions management is restricted to the Salon Owner" });
-  }
   res.json(
     await prisma.userSalon.findMany({
       where: { salonId: req.salonId, isArchived: false },
