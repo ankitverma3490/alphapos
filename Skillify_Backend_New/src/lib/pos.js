@@ -144,13 +144,13 @@ export const createPosInvoice = async ({ salonId, actorUser, body }) => {
     body.branchId ? prisma.salonSetting.findFirst({ where: { salonId, branchId: body.branchId } }) : Promise.resolve(null),
     serviceIds.length
       ? prisma.service.findMany({
-          where: { id: { in: serviceIds }, salonId, isArchived: false },
+          where: { id: { in: serviceIds }, salonId, isActive: true },
           include: { consumables: { include: { product: true } } }
         })
       : Promise.resolve([]),
     staffUserIds.length
       ? prisma.userSalon.findMany({
-          where: { id: { in: staffUserIds }, salonId, isActive: true },
+          where: { id: { in: staffUserIds }, salonId, isArchived: false },
           include: { user: true, serviceAssignments: true }
         })
       : Promise.resolve([]),
