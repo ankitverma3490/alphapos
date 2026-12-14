@@ -1428,14 +1428,12 @@ export default function PosPage() {
   }, [context.staffUsers, form.branchId]);
 
   const validateBeforeSubmit = useCallback((mode) => {
-    if (!form.customerId) return "Please select a guest.";
     if (!form.branchId) return "Please select a branch.";
     const activeItems = form.items.filter((item) => item.serviceId || item.productId || item.membershipPlanId || item.packageId || item.giftCardId || item.itemType === "GIFT_CARD");
     if (!activeItems.length) return "Please add at least one item to the invoice.";
     for (const item of activeItems) {
       if (item.itemType === "SERVICE") {
-        if (!item.serviceId) return "Please select a valid service.";
-        if (!item.staffUserId) return "Please assign a staff member for each service.";
+        if (!item.serviceId) return "Please select a valid menu item.";
       }
       if (item.itemType === "PRODUCT" && !item.productId) return "Please select a valid product.";
       if (item.itemType === "MEMBERSHIP" && !item.membershipPlanId) return "Please select a membership plan.";
@@ -1880,7 +1878,7 @@ export default function PosPage() {
                 <div style={{ position: "relative", width: "100%", display: "block" }}>
                   <input 
                     type="text" 
-                    placeholder={!form.customerId ? "Please select guest..." : "Search By Name Or No."}
+                    placeholder={!form.customerId ? "Walk-in Guest (or search by name / phone...)" : "Search By Name Or No."}
                     value={guestSearchInput} 
                     onChange={(e) => {
                       setGuestSearchInput(e.target.value);
@@ -1899,11 +1897,11 @@ export default function PosPage() {
                       width: "100%", 
                       padding: "10px 36px 10px 14px", 
                       borderRadius: "8px", 
-                      border: !form.customerId ? "1.5px solid #ef4444" : "1px solid #cbd5e1", 
+                      border: "1px solid #cbd5e1", 
                       outline: "none", 
                       fontSize: "14px",
                       boxSizing: "border-box",
-                      backgroundColor: !form.customerId ? "#fef2f2" : "#ffffff",
+                      backgroundColor: "#ffffff",
                       margin: 0
                     }}
                   />
@@ -1924,7 +1922,7 @@ export default function PosPage() {
                       )}
                     </div>
                   )}
-                  <svg style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", width: 18, height: 18, color: !form.customerId ? "#ef4444" : "#94a3b8", pointerEvents: "none" }} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                  <svg style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", width: 18, height: 18, color: "#94a3b8", pointerEvents: "none" }} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                 </div>
               </div>
               <button type="button" className="pos-add-guest-btn" onClick={() => setShowAddGuestModal(true)} style={{ flexShrink: 0, padding: "10px 16px", background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: "8px", fontWeight: 600, color: "#334155", display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
@@ -1981,13 +1979,12 @@ export default function PosPage() {
 
             <div className="pos-cart-table-wrapper">
               <div className="pos-table-scroll-hint">
-                ↔ Swipe table sideways to view staff, discount & tax
+                ↔ Swipe table sideways to view discount & tax
               </div>
               <table className="pos-cart-table">
                 <thead>
                   <tr>
                     <th>Name</th>
-                    <th>Staff</th>
                     <th>Qty</th>
                     <th>Price</th>
                     <th>Sub Total</th>
@@ -2034,16 +2031,6 @@ export default function PosPage() {
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, alignItems: "center" }}>
                               {/* Consumables are now fully managed inside the modal */}
                             </div>
-                          )}
-                        </td>
-                        <td>
-                          {item.itemType === "SERVICE" || item.itemType === "PACKAGE" || item.itemType === "MEMBERSHIP" || item.itemType === "GIFT_CARD" ? (
-                            <CustomDropdown className="pos-cart-select" value={item.staffUserSalonId || item.staffUserId || ""} onChange={(e) => updateItem(index, { staffUserSalonId: e.target.value, staffUserId: e.target.value })}>
-                              <option value="">Assign staff</option>
-                              {getEligibleStaffUsers(item).map((u) => <option key={u.id} value={u.id}>{u.user?.name}</option>)}
-                            </CustomDropdown>
-                          ) : (
-                            <span style={{ color: "#94a3b8" }}>N/A</span>
                           )}
                         </td>
                         <td>

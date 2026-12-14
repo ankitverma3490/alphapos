@@ -6,7 +6,7 @@ import {
 import { api } from "../../api/client";
 import { useBranch } from "../../context/BranchContext";
 import { useSalonSettings } from "../../context/SalonSettingsContext";
-import { IndianRupee, Scissors, Package, Droplet, TrendingUp, FileText, Users, Star, BarChart2, Trophy, Loader2 } from "lucide-react";
+import { DollarSign, Coffee, Package, Droplet, TrendingUp, FileText, Users, Star, BarChart2, Trophy, Loader2 } from "lucide-react";
 
 /* ── constants ─────────────────────────────────── */
 const TIME_RANGES = ["1D", "7D", "14D", "1M", "2M", "YTD", "1Y"];
@@ -24,7 +24,7 @@ const PALETTE = {
 };
 const FILTERS = [
   { key: "overall", label: "Overall", icon: TrendingUp },
-  { key: "service", label: "Service",  icon: Scissors },
+  { key: "service", label: "Menu Items",  icon: Coffee },
   { key: "product", label: "Product",  icon: Droplet },
   { key: "stylist", label: "Staff",  icon: Users },
 ];
@@ -246,8 +246,8 @@ export default function TrendsPage() {
 
       {/* ── STAT CARDS ── */}
       <div className="stat-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 28 }}>
-        <StatCard label="Total Revenue"  value={totalRevenue} color="#6366f1" icon={IndianRupee} sub={`${summary.totalInvoices || 0} invoices`} moneyFormatter={formatMoney} />
-        <StatCard label="Services"       value={serviceRev}   color="#3b82f6" icon={Scissors}    sub={`${totalRevenue ? Math.round(serviceRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
+        <StatCard label="Total Revenue"  value={totalRevenue} color="#6366f1" icon={DollarSign} sub={`${summary.totalInvoices || 0} invoices`} moneyFormatter={formatMoney} />
+        <StatCard label="Menu Items"     value={serviceRev}   color="#3b82f6" icon={Coffee}     sub={`${totalRevenue ? Math.round(serviceRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
         <StatCard label="Products"       value={productRev}   color="#10b981" icon={Droplet}     sub={`${totalRevenue ? Math.round(productRev / totalRevenue * 100) : 0}% of total`} moneyFormatter={formatMoney} />
         <StatCard label="Avg Bill Value" value={summary.avgBillValue || 0} color="#f59e0b" icon={Star} sub="per invoice" moneyFormatter={formatMoney} />
       </div>
@@ -389,7 +389,7 @@ export default function TrendsPage() {
           <p className="chart-card-sub">By revenue earned</p>
           {topServices.length === 0 ? (
             <div style={{ textAlign: "center", color: "#cbd5e1", paddingTop: 32 }}>
-              <Scissors size={32} style={{ marginBottom: 8 }} />
+              <Coffee size={32} style={{ marginBottom: 8 }} />
               <div style={{ fontSize: 13 }}>No service data yet</div>
             </div>
           ) : topServices.map((s, i) => (

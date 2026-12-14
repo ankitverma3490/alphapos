@@ -17,7 +17,7 @@ import "./MembershipsPage.css";
 const ModalWrapper = ({ isOpen, onClose, title, children }) => {
   if (!isOpen) return null;
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 100000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(15, 23, 42, 0.4)", backdropFilter: "blur(4px)" }} onClick={onClose}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 100000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(15, 23, 42, 0.45)" }} onClick={onClose}>
       <div style={{ background: "white", borderRadius: 16, width: "100%", maxWidth: 650, maxHeight: "90vh", display: "flex", flexDirection: "column", boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1)" }} onClick={e => e.stopPropagation()}>
         <div style={{ padding: "20px 24px", borderBottom: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f8fafc", borderTopLeftRadius: 16, borderTopRightRadius: 16 }}>
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#0f172a" }}>{title}</h2>
@@ -359,24 +359,24 @@ export default function MembershipsPage() {
     <option key={customer.id} value={customer.id}>{customer.name} {customer.phone ? `- ${customer.phone}` : ""}</option>
   ));
 
-  // Strict branch-wise filtering — only show items for the selected branch
+  // Branch-wise filtering — include branch-specific AND cafe-wide (branchId: null) items
   const filteredMemberships = selectedBranchId
-    ? memberships.filter(m => m.branchId === selectedBranchId)
+    ? memberships.filter(m => !m.branchId || m.branchId === selectedBranchId)
     : memberships;
   const filteredPackages = selectedBranchId
-    ? packages.filter(p => p.branchId === selectedBranchId)
+    ? packages.filter(p => !p.branchId || p.branchId === selectedBranchId)
     : packages;
 
   return (
     <div className="mem-page" style={{ background: "#f8fafc", minHeight: "100vh" }}>
       {status.error && (
-        <div style={{ position: "fixed", top: 80, right: 24, background: "#fef2f2", color: "#dc2626", padding: "12px 20px", borderRadius: 10, fontSize: 14, zIndex: 9999, boxShadow: "0 4px 16px rgba(0,0,0,0.12)", display: "flex", alignItems: "center", gap: 12, fontWeight: 600 }}>
+        <div style={{ position: "fixed", top: 80, right: 24, background: "#fef2f2", color: "#dc2626", padding: "12px 20px", borderRadius: 10, fontSize: 14, zIndex: 200000, boxShadow: "0 4px 16px rgba(0,0,0,0.18)", border: "1px solid #fecaca", display: "flex", alignItems: "center", gap: 12, fontWeight: 600 }}>
           {status.error}
           <button onClick={() => setStatus({...status, error: ""})} style={{ background: "none", border: "none", color: "#dc2626", cursor: "pointer", fontWeight: 700, fontSize: 16 }}>×</button>
         </div>
       )}
       {status.success && (
-        <div style={{ position: "fixed", top: 80, right: 24, background: "#ecfdf5", color: "#059669", padding: "12px 20px", borderRadius: 10, fontSize: 14, zIndex: 9999, boxShadow: "0 4px 16px rgba(0,0,0,0.12)", display: "flex", alignItems: "center", gap: 12, fontWeight: 600 }}>
+        <div style={{ position: "fixed", top: 80, right: 24, background: "#ecfdf5", color: "#059669", padding: "12px 20px", borderRadius: 10, fontSize: 14, zIndex: 200000, boxShadow: "0 4px 16px rgba(0,0,0,0.18)", border: "1px solid #bbf7d0", display: "flex", alignItems: "center", gap: 12, fontWeight: 600 }}>
           ✓ {status.success}
           <button onClick={() => setStatus({...status, success: ""})} style={{ background: "none", border: "none", color: "#059669", cursor: "pointer", fontWeight: 700, fontSize: 16 }}>×</button>
         </div>
@@ -408,12 +408,17 @@ export default function MembershipsPage() {
                   branchId: selectedBranchId || null
                 };
                 if (membershipEditMode) {
-                  await api.patch(`/owner/memberships/${editableMembershipId}`, payload);
+                  const { data: updated } = await api.patch(`/owner/memberships/${editableMembershipId}`, payload);
+                  if (updated?.id) {
+                    setMemberships((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+                  }
                 } else {
-                  await api.post("/owner/memberships", payload);
+                  const { data: created } = await api.post("/owner/memberships", payload);
+                  if (created?.id) {
+                    setMemberships((prev) => [created, ...prev]);
+                  }
                 }
                 setMembershipForm(emptyMembership);
-                await loadAll();
                 setStatus({ error: "", success: membershipEditMode ? "Membership updated." : "Membership created." }); setShowMembershipModal(false);
               } catch (error) {
                 setStatus({ error: formatApiError(error, "Could not save membership"), success: "" });
@@ -429,25 +434,31 @@ export default function MembershipsPage() {
                     onClick={() => setMembershipForm({ ...membershipForm, membershipType: "Fixed" })}
                     style={{ padding: "8px 24px", borderRadius: "8px", fontSize: "0.9rem", fontWeight: 600, border: "none", cursor: "pointer", transition: "all 0.2s", background: membershipForm.membershipType === "Fixed" ? "#fff" : "transparent", color: membershipForm.membershipType === "Fixed" ? "#0f172a" : "#64748b", boxShadow: membershipForm.membershipType === "Fixed" ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}
                   >
-                    Fixed Value
+                    Prepaid Wallet
                   </button>
                   <button 
                     type="button" 
                     onClick={() => setMembershipForm({ ...membershipForm, membershipType: "Percentage" })}
                     style={{ padding: "8px 24px", borderRadius: "8px", fontSize: "0.9rem", fontWeight: 600, border: "none", cursor: "pointer", transition: "all 0.2s", background: membershipForm.membershipType === "Percentage" ? "#fff" : "transparent", color: membershipForm.membershipType === "Percentage" ? "#0f172a" : "#64748b", boxShadow: membershipForm.membershipType === "Percentage" ? "0 1px 3px rgba(0,0,0,0.1)" : "none" }}
                   >
-                    Percentage
+                    Member Discount %
                   </button>
                 </div>
               </div>
 
+              {status.error && (
+                <div style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "10px 14px", fontSize: 13, fontWeight: 600 }}>
+                  {status.error}
+                </div>
+              )}
+
               {/* Name & Active */}
               <div style={{ display: "flex", gap: "24px", alignItems: "flex-end", flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: "250px" }}>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Name</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Plan Name</label>
                   <input 
                     type="text" 
-                    placeholder="Enter Name" 
+                    placeholder="e.g. Coffee Club VIP, Monthly Latte Pass" 
                     value={membershipForm.name} 
                     onChange={(e) => setMembershipForm({ ...membershipForm, name: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -458,13 +469,13 @@ export default function MembershipsPage() {
                 <ToggleSwitch label="Active" checked={membershipForm.isActive} onChange={(e) => setMembershipForm({ ...membershipForm, isActive: e.target.checked })} />
               </div>
 
-              {/* Fees, Validity, Renewal Reminder, Standard Discount */}
+              {/* Price, Validity, Renewal Reminder, Standard Discount */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Fees</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Plan Price (NZ$)</label>
                   <input 
                     type="number" 
-                    placeholder="Enter Fee" 
+                    placeholder="e.g. 50" 
                     value={membershipForm.price} 
                     onChange={(e) => setMembershipForm({ ...membershipForm, price: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -473,10 +484,10 @@ export default function MembershipsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Validity</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Validity (Days)</label>
                   <input 
                     type="number" 
-                    placeholder="In Days" 
+                    placeholder="e.g. 30" 
                     value={membershipForm.validityDays} 
                     onChange={(e) => setMembershipForm({ ...membershipForm, validityDays: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -485,10 +496,10 @@ export default function MembershipsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Renewal Reminder</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Renewal Reminder (Days)</label>
                   <input 
                     type="number" 
-                    placeholder="In Days" 
+                    placeholder="e.g. 5" 
                     value={membershipForm.renewalReminder} 
                     onChange={(e) => setMembershipForm({ ...membershipForm, renewalReminder: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -498,10 +509,10 @@ export default function MembershipsPage() {
                 </div>
                 {membershipForm.membershipType === "Percentage" && (
                   <div>
-                    <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Standard Discount '%'</label>
+                    <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Member Discount (%)</label>
                     <input 
                       type="number" 
-                      placeholder="Enter %" 
+                      placeholder="e.g. 10" 
                       value={membershipForm.discountValue} 
                       onChange={(e) => setMembershipForm({ ...membershipForm, discountValue: e.target.value })} 
                       style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -512,13 +523,13 @@ export default function MembershipsPage() {
                 )}
               </div>
 
-              {/* Benefit Amount (Fixed Only) */}
+              {/* Wallet Credit Value (Fixed Only) */}
               {membershipForm.membershipType === "Fixed" && (
-                <div style={{ width: "200px" }}>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Benefit Amount</label>
+                <div style={{ width: "220px" }}>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Wallet Credit Value (NZ$)</label>
                   <input 
                     type="number" 
-                    placeholder="Enter Amount" 
+                    placeholder="e.g. 60" 
                     value={membershipForm.walletValue} 
                     onChange={(e) => setMembershipForm({ ...membershipForm, walletValue: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -530,24 +541,24 @@ export default function MembershipsPage() {
 
               {/* Toggles */}
               <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "8px" }}>
-                <ToggleSwitch label="Membership Sharable" checked={membershipForm.isSharable} onChange={e => setMembershipForm({...membershipForm, isSharable: e.target.checked})} />
+                <ToggleSwitch label="Shareable With Family / Friends" checked={membershipForm.isSharable} onChange={e => setMembershipForm({...membershipForm, isSharable: e.target.checked})} />
                 
                 {membershipForm.membershipType === "Percentage" && (
                   <>
-                    <ToggleSwitch label="Apply For Selected Days" checked={membershipForm.applySelectedDays} onChange={e => setMembershipForm({...membershipForm, applySelectedDays: e.target.checked})} />
+                    <ToggleSwitch label="Apply On Selected Days Only" checked={membershipForm.applySelectedDays} onChange={e => setMembershipForm({...membershipForm, applySelectedDays: e.target.checked})} />
 
-                    <ToggleSwitch label="Apply On Selected Services" checked={membershipForm.applySelectedServices} onChange={e => setMembershipForm({...membershipForm, applySelectedServices: e.target.checked})} />
+                    <ToggleSwitch label="Apply On Selected Menu Items Only" checked={membershipForm.applySelectedServices} onChange={e => setMembershipForm({...membershipForm, applySelectedServices: e.target.checked})} />
                   </>
                 )}
               </div>
 
-              {/* Service Selection for Percentage (If enabled) */}
+              {/* Menu Item Selection for Percentage (If enabled) */}
               {membershipForm.membershipType === "Percentage" && membershipForm.applySelectedServices && (
                 <div style={{ background: "#f8fafc", padding: "16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Select Services</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Select Menu Items</label>
                   <input 
                     type="text" 
-                    placeholder="Search services..." 
+                    placeholder="Search menu items..." 
                     value={serviceSearch} 
                     onChange={(e) => setServiceSearch(e.target.value)} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", marginBottom: "12px", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -578,7 +589,7 @@ export default function MembershipsPage() {
                         </button>
                       );
                     })}
-                    {services.filter(s => s.name.toLowerCase().includes(serviceSearch.toLowerCase())).length === 0 && <span style={{ color: "#94a3b8", fontSize: "0.8rem" }}>No services found</span>}
+                    {services.filter(s => s.name.toLowerCase().includes(serviceSearch.toLowerCase())).length === 0 && <span style={{ color: "#94a3b8", fontSize: "0.8rem" }}>No menu items found</span>}
                   </div>
                 </div>
               )}
@@ -607,13 +618,13 @@ export default function MembershipsPage() {
             </form>
       </ModalWrapper>
 
-      <ModalWrapper isOpen={showPackageModal} onClose={() => { setShowPackageModal(false); setPackageForm(emptyPackage); }} title={packageEditMode ? "Edit Package" : "Create Package"}>
+      <ModalWrapper isOpen={showPackageModal} onClose={() => { setShowPackageModal(false); setPackageForm(emptyPackage); setStatus((c) => ({ ...c, error: "" })); }} title={packageEditMode ? "Edit Combo / Pack" : "Create Combo / Pack"}>
         <form onSubmit={async (event) => {
               event.preventDefault();
               setStatus({ error: "", success: "" });
               try {
-                if (!packageForm.name.trim()) throw new Error("Package name is required.");
-                if (!packageForm.services.length) throw new Error("Select at least one service for this package.");
+                if (!packageForm.name.trim()) throw new Error("Pack / combo name is required.");
+                if (!packageForm.services.length) throw new Error("Select at least one menu item for this pack.");
                 const payload = {
                   ...packageForm,
                   name: packageForm.name.trim(),
@@ -632,27 +643,35 @@ export default function MembershipsPage() {
                 };
                 delete payload.selectedCategoryId;
                 if (packageEditMode) {
-                  await api.patch(`/owner/packages/${editablePackageId}`, payload);
+                  const { data: updated } = await api.patch(`/owner/packages/${editablePackageId}`, payload);
+                  if (updated?.id) setPackages((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
                 } else {
-                  await api.post("/owner/packages", payload);
+                  const { data: created } = await api.post("/owner/packages", payload);
+                  if (created?.id) setPackages((prev) => [created, ...prev]);
                 }
                 setPackageForm(emptyPackage);
                 setServiceSearch("");
                 setProductSearch("");
-                await loadAll();
-                setStatus({ error: "", success: packageEditMode ? "Package updated." : "Package created." }); setShowPackageModal(false);
+                setShowPackageModal(false);
+                setStatus({ error: "", success: packageEditMode ? "Combo / pack updated." : "Combo / pack created." });
               } catch (error) {
-                setStatus({ error: formatApiError(error, "Could not save package"), success: "" });
+                setStatus({ error: formatApiError(error, "Could not save combo / pack"), success: "" });
               }
             }} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+
+              {status.error && (
+                <div style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "10px 14px", fontSize: 13, fontWeight: 600 }}>
+                  {status.error}
+                </div>
+              )}
               
               {/* Name & Active */}
               <div style={{ display: "flex", gap: "24px", alignItems: "flex-end", flexWrap: "wrap" }}>
                 <div style={{ flex: 1, minWidth: "250px" }}>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Package name</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Combo / Pack Name</label>
                   <input 
                     type="text" 
-                    placeholder="e.g. Bridal Package" 
+                    placeholder="e.g. 10-Coffee Punch Card, Breakfast Combo" 
                     value={packageForm.name} 
                     onChange={(e) => setPackageForm({ ...packageForm, name: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -663,14 +682,14 @@ export default function MembershipsPage() {
                 <ToggleSwitch label="Active" checked={true} onChange={() => {}} />
               </div>
 
-              {/* Price, Total Sessions, Validity */}
+              {/* Price, Total Redemptions, Validity */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Price</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Pack Price (NZ$)</label>
                   <input 
                     type="number" 
                     min="0"
-                    placeholder="0" 
+                    placeholder="e.g. 45" 
                     value={packageForm.price} 
                     onChange={(e) => setPackageForm({ ...packageForm, price: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -679,11 +698,11 @@ export default function MembershipsPage() {
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Total sessions</label>
+                  <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Total Redemptions / Cups</label>
                   <input 
                     type="number" 
                     min="1"
-                    placeholder="5" 
+                    placeholder="e.g. 10" 
                     value={packageForm.totalSessions} 
                     onChange={(e) => setPackageForm({ ...packageForm, totalSessions: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -696,7 +715,7 @@ export default function MembershipsPage() {
                   <input 
                     type="number" 
                     min="1"
-                    placeholder="60" 
+                    placeholder="e.g. 60" 
                     value={packageForm.validityDays} 
                     onChange={(e) => setPackageForm({ ...packageForm, validityDays: e.target.value })} 
                     style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -708,18 +727,18 @@ export default function MembershipsPage() {
 
               {/* Toggles */}
               <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "8px" }}>
-                <ToggleSwitch label="Include physical products" checked={packageForm.includeProducts} onChange={e => setPackageForm({...packageForm, includeProducts: e.target.checked})} />
+                <ToggleSwitch label="Include Retail / Packaged Items" checked={packageForm.includeProducts} onChange={e => setPackageForm({...packageForm, includeProducts: e.target.checked})} />
               </div>
 
-              {/* Service Category + Selected Services + Individual Services */}
+              {/* Menu Category + Selected Menu Items */}
               <div style={{ background: "#f8fafc", padding: "16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Service Category</label>
+                <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Menu Category</label>
                 <CustomDropdown
                   value={packageForm.selectedCategoryId}
                   onChange={(e) => handleCategorySelect(e.target.value)}
                  
                 >
-                  <option value="">Select a category to auto-add services</option>
+                  <option value="">Select a category to auto-add menu items</option>
                   {serviceCategories.map((cat) => (
                     <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
@@ -728,7 +747,7 @@ export default function MembershipsPage() {
                 {packageForm.services.length > 0 && (
                   <>
                     <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>
-                      Included Services ({packageForm.services.length})
+                      Included Menu Items ({packageForm.services.length})
                     </label>
                     <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "200px", overflowY: "auto", marginBottom: "16px" }}>
                       {packageForm.services.map((item) => {
@@ -753,10 +772,10 @@ export default function MembershipsPage() {
 
                 <hr style={{ border: "none", borderTop: "1px solid #e2e8f0", margin: "0 0 12px 0" }} />
 
-                <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Add Individual Services</label>
+                <label style={{ display: "block", fontSize: "0.85rem", color: "#475569", fontWeight: 600, marginBottom: "8px" }}>Add Individual Menu Items</label>
                 <input
                   type="text"
-                  placeholder="Search services..."
+                  placeholder="Search menu items..."
                   value={serviceSearch}
                   onChange={(e) => setServiceSearch(e.target.value)}
                   style={{ width: "100%", padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "0.95rem", color: "#0f172a", outline: "none", boxSizing: "border-box", marginBottom: "12px", transition: "all 0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.02)" }}
@@ -782,7 +801,7 @@ export default function MembershipsPage() {
                       </button>
                     );
                   })}
-                  {services.filter(s => s.name.toLowerCase().includes(serviceSearch.toLowerCase())).length === 0 && <span style={{ color: "#94a3b8", fontSize: "0.8rem" }}>No services found</span>}
+                  {services.filter(s => s.name.toLowerCase().includes(serviceSearch.toLowerCase())).length === 0 && <span style={{ color: "#94a3b8", fontSize: "0.8rem" }}>No menu items found</span>}
                 </div>
               </div>
 
@@ -841,31 +860,45 @@ export default function MembershipsPage() {
             </form>
       </ModalWrapper>
 
-      <ModalWrapper isOpen={showAssignMembershipModal} onClose={() => setShowAssignMembershipModal(false)} title="Assign Membership">
+      <ModalWrapper isOpen={showAssignMembershipModal} onClose={() => { setShowAssignMembershipModal(false); setStatus((c) => ({ ...c, error: "" })); }} title="Assign Membership">
         <form onSubmit={async (event) => {
             event.preventDefault();
             setStatus({ error: "", success: "" });
+            const targetCustomerId = customerId || assignMembershipForm.customerId;
+            if (!targetCustomerId) {
+              setStatus({ error: "Please select a customer.", success: "" });
+              return;
+            }
+            if (!assignMembershipForm.membershipPlanId) {
+              setStatus({ error: "Please select a membership plan.", success: "" });
+              return;
+            }
             try {
               await api.post("/owner/memberships/assign", {
                 ...assignMembershipForm,
-                customerId: customerId || assignMembershipForm.customerId,
+                customerId: targetCustomerId,
                 startsAt: assignMembershipForm.startsAt || undefined
               });
-              await loadAll(customerId || assignMembershipForm.customerId);
+              setShowAssignMembershipModal(false);
               setAssignMembershipForm({ customerId: customerId || "", membershipPlanId: "", startsAt: "" });
-              setStatus({ error: "", success: "Membership assigned." }); setShowAssignMembershipModal(false);
-              setTimeout(() => setStatus({ error: "", success: "" }), 3000);
+              setStatus({ error: "", success: "Membership assigned successfully." });
+              setTimeout(() => setStatus((c) => (c.success ? { ...c, success: "" } : c)), 3500);
+              api.get(`/owner/customers/${targetCustomerId}/history`).then((res) => setSelectedCustomerHistory(res.data)).catch(() => {});
             } catch (error) {
               setStatus({ error: formatApiError(error, "Could not assign membership"), success: "" });
             }
           }} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {status.error && (
+              <div style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "10px 14px", fontSize: 13, fontWeight: 600 }}>
+                {status.error}
+              </div>
+            )}
             {!customerId && (
               <label>
                 <span className="muted">Customer</span>
-                <CustomDropdown value={assignMembershipForm.customerId} onChange={async (event) => {
+                <CustomDropdown value={assignMembershipForm.customerId} onChange={(event) => {
                   const nextCustomerId = event.target.value;
                   setAssignMembershipForm((current) => ({ ...current, customerId: nextCustomerId }));
-                  if (nextCustomerId) await loadAll(nextCustomerId);
                 }}>
                   <option value="">Select customer</option>
                   {loading ? <option value="" disabled>Loading customers...</option> : null}
@@ -891,24 +924,33 @@ export default function MembershipsPage() {
           </form>
       </ModalWrapper>
 
-      <ModalWrapper isOpen={showAssignPackageModal} onClose={() => setShowAssignPackageModal(false)} title="Assign Package">
+      <ModalWrapper isOpen={showAssignPackageModal} onClose={() => { setShowAssignPackageModal(false); setStatus((c) => ({ ...c, error: "" })); }} title="Assign Package">
         <form onSubmit={async (event) => {
             event.preventDefault();
             setStatus({ error: "", success: "" });
+            const targetCustomerId = customerId || assignPackageForm.customerId;
             try {
               await api.post("/owner/packages/assign", {
                 ...assignPackageForm,
-                customerId: customerId || assignPackageForm.customerId,
+                customerId: targetCustomerId,
                 startsAt: assignPackageForm.startsAt || undefined
               });
-              await loadAll(customerId || assignPackageForm.customerId);
+              setShowAssignPackageModal(false);
               setAssignPackageForm({ customerId: customerId || "", packageId: "", startsAt: "" });
-              setStatus({ error: "", success: "Package assigned." }); setShowAssignPackageModal(false);
-              setTimeout(() => setStatus({ error: "", success: "" }), 3000);
+              setStatus({ error: "", success: "Package assigned successfully." });
+              setTimeout(() => setStatus((c) => (c.success ? { ...c, success: "" } : c)), 3500);
+              if (targetCustomerId) {
+                api.get(`/owner/customers/${targetCustomerId}/history`).then((res) => setSelectedCustomerHistory(res.data)).catch(() => {});
+              }
             } catch (error) {
               setStatus({ error: formatApiError(error, "Could not assign package"), success: "" });
             }
           }} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {status.error && (
+              <div style={{ background: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", borderRadius: 8, padding: "10px 14px", fontSize: 13, fontWeight: 600 }}>
+                {status.error}
+              </div>
+            )}
             {!customerId && (
               <label>
                 <span className="muted">Customer</span>

@@ -444,7 +444,7 @@ export const schemas = {
   }),
   invoice: z.object({
     body: z.object({
-      customerId: idSchema,
+      customerId: z.string().max(50).nullable().optional().or(z.literal("")),
       branchId: z.string().optional(),
       appointmentId: z.string().max(50).optional(),
       appliedMembershipId: z.string().max(50).optional(),

@@ -340,7 +340,41 @@ export const registerBillingRoutes = (ownerRouter) => {
 
   ownerRouter.post("/invoices", requireFeatureEnabled("pos"), requireSalonPermission("pos", "create"), validate(schemas.invoice), async (req, res) => {
     try {
-      const invoice = await createPosInvoice({ salonId: req.salonId, actorUser: req.user, body: req.body });
+      let resolvedCustomerId = String(req.body.customerId || "").trim();
+      if (!resolvedCustomerId) {
+        let walkIn = await prisma.customer.findFirst({
+          where: { salonId: req.salonId, name: "Walk-in Guest" },
+          select: { id: true }
+        });
+        if (!walkIn) {
+          walkIn = await prisma.customer.create({
+            data: {
+              salonId: req.salonId,
+              branchId: req.body.branchId || null,
+              name: "Walk-in Guest",
+              phone: "+6850000000",
+              source: "WALK_IN",
+              notes: "Default walk-in cafe customer for quick POS billing"
+            },
+            select: { id: true }
+          });
+        }
+        resolvedCustomerId = walkIn.id;
+      }
+
+      const defaultStaffId = req.user?.membershipId || undefined;
+      const bodyWithDefaults = {
+        ...req.body,
+        customerId: resolvedCustomerId,
+        items: Array.isArray(req.body.items)
+          ? req.body.items.map((item) => ({
+              ...item,
+              staffUserId: item.staffUserId || defaultStaffId
+            }))
+          : req.body.items
+      };
+
+      const invoice = await createPosInvoice({ salonId: req.salonId, actorUser: req.user, body: bodyWithDefaults });
       sendInvoiceAutomationEmails(req.salonId, invoice).catch(err => {
         console.error("Failed to send invoice automation emails:", err);
       });
@@ -876,8 +910,12 @@ export const registerBillingRoutes = (ownerRouter) => {
     if (invoice.status === "CANCELLED" || invoice.status === "REFUNDED") return res.status(400).json({ message: "Invoice already cancelled or refunded" });
     if (invoice.payments.some((payment) => payment.amount > 0 && payment.type !== "TIP")) return res.status(400).json({ message: "Paid invoice requires refund flow instead of cancel" });
     await prisma.$transaction(async (tx) => {
-      await tx.invoice.update({ where: { id: invoice.id }, data: { status: "CANCELLED", balanceAmount: 0, loyaltyPointsUsed: 0 } });
-      await tx.payment.deleteMany({ where: { invoiceId: invoice.id, amount: 0 } });
+      await Promise.all([
+        tx.invoice.update({ where: { id: invoice.id }, data: { status: "CANCELLED", balanceAmount: 0, loyaltyPointsUsed: 0 } }),
+        tx.payment.deleteMany({ where: { invoiceId: invoice.id, amount: 0 } }),
+        tx.customerMembership.updateMany({ where: { soldInvoiceId: invoice.id }, data: { status: "CANCELLED" } }),
+        tx.customerPackage.updateMany({ where: { soldInvoiceId: invoice.id }, data: { status: "CANCELLED" } })
+      ]);
       for (const item of invoice.items) {
         if (item.itemType === "PRODUCT" && item.productId) {
           await createStockMovement(tx, {
@@ -928,23 +966,24 @@ export const registerBillingRoutes = (ownerRouter) => {
           }
         }
       }
-      const packageUsages = await tx.packageUsage.findMany({ where: { invoiceId: invoice.id } });
+      const [packageUsages, membershipUsages, giftCardRedemptions, affiliateServiceRedemptions] = await Promise.all([
+        tx.packageUsage.findMany({ where: { invoiceId: invoice.id } }),
+        tx.membershipUsage.findMany({ where: { invoiceId: invoice.id } }),
+        tx.giftCardRedemption.findMany({ where: { invoiceId: invoice.id } }),
+        tx.affiliateCreditTransaction.findMany({ where: { invoiceId: invoice.id, type: "REDEEM_SERVICE" } })
+      ]);
       for (const usage of packageUsages) {
         const cp = await tx.customerPackage.findUnique({ where: { id: usage.customerPackageId } });
         if (cp) {
           await tx.customerPackage.update({ where: { id: cp.id }, data: { remainingSessions: cp.remainingSessions + usage.sessionsUsed, status: "ACTIVE" } });
         }
       }
-      const membershipUsages = await tx.membershipUsage.findMany({ where: { invoiceId: invoice.id } });
       for (const usage of membershipUsages) {
         const cm = await tx.customerMembership.findUnique({ where: { id: usage.customerMembershipId } });
         if (cm && usage.amountUsed) {
           await tx.customerMembership.update({ where: { id: cm.id }, data: { remainingWalletValue: toAmount(cm.remainingWalletValue) + toAmount(usage.amountUsed) } });
         }
       }
-      await tx.customerMembership.updateMany({ where: { soldInvoiceId: invoice.id }, data: { status: "CANCELLED" } });
-      await tx.customerPackage.updateMany({ where: { soldInvoiceId: invoice.id }, data: { status: "CANCELLED" } });
-      const giftCardRedemptions = await tx.giftCardRedemption.findMany({ where: { invoiceId: invoice.id } });
       for (const gcRedemption of giftCardRedemptions) {
         const gc = await tx.giftCard.findUnique({ where: { id: gcRedemption.giftCardId } });
         if (gc) {
@@ -999,9 +1038,6 @@ export const registerBillingRoutes = (ownerRouter) => {
         }
       }
 
-      const affiliateServiceRedemptions = await tx.affiliateCreditTransaction.findMany({
-        where: { invoiceId: invoice.id, type: "REDEEM_SERVICE" }
-      });
       for (const redemption of affiliateServiceRedemptions) {
         const creditsToRestore = Number(redemption.amount || 0);
         if (creditsToRestore <= 0) continue;
@@ -1025,7 +1061,7 @@ export const registerBillingRoutes = (ownerRouter) => {
           },
         });
       }
-    });
+    }, { maxWait: 10000, timeout: 30000 });
     attemptCustomerTemplateEmail({
       salonId: req.salonId,
       toEmail: invoice.customer?.email || "",

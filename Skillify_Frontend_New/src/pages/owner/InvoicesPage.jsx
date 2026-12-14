@@ -198,10 +198,8 @@ export default function InvoicesPage() {
         <div className="invoices-reset-col">
           <button 
             type="button" 
+            className="invoices-reset-btn"
             onClick={() => setFilters({ q: "", status: "" })} 
-            style={{ height: '46px', padding: '0 24px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', fontSize: '0.9rem', boxSizing: 'border-box' }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; e.currentTarget.style.color = '#0f172a'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.color = '#475569'; }}
           >
             Reset Filters
           </button>
@@ -332,28 +330,35 @@ export default function InvoicesPage() {
           )}
           {selectedInvoice && (
             <>
-              <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16, gap: 10, flexWrap: 'wrap' }}>
-                {selectedInvoice.status !== "PAID" && selectedInvoice.status !== "CANCELLED" && (
-                  <button type="button" onClick={() => sendReminder(selectedInvoice.id)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #3b82f6', backgroundColor: '#eff6ff', color: '#1d4ed8', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', fontSize: '0.85rem' }} onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#dbeafe'; }} onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#eff6ff'; }}>
-                    Send Reminder
-                  </button>
-                )}
-                {selectedInvoice.status !== "CANCELLED" && selectedInvoice.payments.length === 0 && (
-                  <button type="button" onClick={() => cancelInvoice(selectedInvoice.id)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #ef4444', backgroundColor: '#fef2f2', color: '#b91c1c', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', fontSize: '0.85rem' }} onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fee2e2'; }} onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#fef2f2'; }}>
-                    Cancel Invoice
-                  </button>
-                )}
-              </div>
-              {reminderPreview && <p className="muted no-print" style={{ marginBottom: 14, textAlign: 'right', fontSize: '0.85rem' }}>{reminderPreview}</p>}
-
-              {/* PosReceipt container */}
+              {/* PosReceipt container with aligned action header */}
               <div style={{ background: '#ffffff', padding: '0', borderRadius: '16px', marginBottom: '20px', boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.05)', overflow: 'hidden', border: '1px solid #e2e8f0', width: '100%', boxSizing: 'border-box' }}>
-                <PosReceipt 
-                  invoice={selectedInvoice} 
-                  inline={true} 
-                  onPrint={handlePrint}
-                  onDownload={() => downloadFromApi(`/owner/invoices/${selectedInvoice.id}/pdf`, { fallbackFilename: `receipt-${selectedInvoice.invoiceNumber || selectedInvoice.id}.pdf` })}
-                />
+                <div className="invoice-detail-header no-print">
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a' }}>{selectedInvoice.invoiceNumber}</div>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{selectedInvoice.customer?.name || "Walk-in Guest"}</div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    {selectedInvoice.status !== "PAID" && selectedInvoice.status !== "CANCELLED" && (
+                      <button type="button" className="invoice-btn-reminder" onClick={() => sendReminder(selectedInvoice.id)}>
+                        Send Reminder
+                      </button>
+                    )}
+                    {selectedInvoice.status !== "CANCELLED" && selectedInvoice.payments.length === 0 && (
+                      <button type="button" className="invoice-btn-cancel" onClick={() => cancelInvoice(selectedInvoice.id)}>
+                        Cancel Invoice
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {reminderPreview && <p className="muted no-print" style={{ margin: '10px 20px 0', textAlign: 'right', fontSize: '0.85rem' }}>{reminderPreview}</p>}
+                <div style={{ padding: '16px', background: '#f8fafc' }}>
+                  <PosReceipt 
+                    invoice={selectedInvoice} 
+                    inline={true} 
+                    onPrint={handlePrint}
+                    onDownload={() => downloadFromApi(`/owner/invoices/${selectedInvoice.id}/pdf`, { fallbackFilename: `receipt-${selectedInvoice.invoiceNumber || selectedInvoice.id}.pdf` })}
+                  />
+                </div>
               </div>
 
               {selectedInvoice.status !== "PAID" && selectedInvoice.status !== "CANCELLED" && (
@@ -382,7 +387,8 @@ export default function InvoicesPage() {
                         type="number" min="0" step="0.01" inputMode="decimal" 
                         max={Number(selectedInvoice?.balanceAmount || 0) || undefined} 
                         value={paymentForm.amount || ""} 
-                        onFocus={() => {
+                        onFocus={(e) => {
+                          e.target.style.borderColor = '#3b82f6';
                           const balanceAmt = Number(selectedInvoice?.balanceAmount || 0);
                           if (balanceAmt > 0 && !paymentForm.amount) setPaymentForm(prev => ({ ...prev, amount: balanceAmt }));
                         }} 
@@ -392,7 +398,6 @@ export default function InvoicesPage() {
                           setPaymentForm({ ...paymentForm, amount: val });
                         }} 
                         style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', outline: 'none', backgroundColor: '#fff', transition: 'border-color 0.2s', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02)', boxSizing: 'border-box' }}
-                        onFocus={(e) => e.target.style.borderColor = '#3b82f6'}
                         onBlur={(e) => e.target.style.borderColor = '#cbd5e1'}
                       />
                     </div>
@@ -409,10 +414,8 @@ export default function InvoicesPage() {
                     </div>
                     <button 
                       type="button" 
+                      className="invoice-btn-pay"
                       onClick={() => addPayment(selectedInvoice.id)} 
-                      style={{ height: '42px', padding: '0 24px', borderRadius: '8px', border: 'none', backgroundColor: '#10b981', color: '#fff', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s', fontSize: '0.95rem', boxShadow: '0 2px 4px rgba(16, 185, 129, 0.2)', flexShrink: 0, boxSizing: 'border-box' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#059669'; e.currentTarget.style.boxShadow = '0 4px 6px rgba(16, 185, 129, 0.3)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#10b981'; e.currentTarget.style.boxShadow = '0 2px 4px rgba(16, 185, 129, 0.2)'; }}
                     >
                       Pay
                     </button>
