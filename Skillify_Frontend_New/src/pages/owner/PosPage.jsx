@@ -1534,7 +1534,7 @@ export default function PosPage() {
     try {
       const response = await api.post("/owner/pos/invoices", buildInvoicePayload(mode));
       setResult(response.data);
-      setToastMessage({ type: "success", title: "Invoice Created", message: `${response.data.invoiceNumber} ${mode === "start" ? "started" : mode === "complete" ? "created & completed" : "created"}.` });
+      setToastMessage({ type: "success", title: mode === "start" ? "Order Placed on Hold" : "Invoice Created", message: `${response.data.invoiceNumber} ${mode === "start" ? "is now on hold. Add items or settle later from POS Dashboard." : mode === "complete" ? "created & completed." : "created."}` });
       
       const invoiceId = response.data.id;
       let tipErrors = [];
@@ -2454,7 +2454,7 @@ export default function PosPage() {
               {status.success && <span style={{ color: "#10b981", fontWeight: 500, fontSize: "13px" }}>{status.success}</span>}
             </div>
             <button type="button" className="pos-btn-clear" onClick={() => { setForm(c => ({ ...c, items: [], discount: 0, giftVoucherCode: "", couponCode: "", packageRedemptions: [] })); setTipEntries([]); setCouponValidation(null); setCouponCodeInput(""); setGiftCardDiscount(0); }}>Clear</button>
-            <button type="button" className="pos-btn-create" disabled={submitting || !!activeServiceInvoice} title={activeServiceInvoice ? "Customer already has an active service. Complete it first." : ""} onClick={() => !submitting && submitInvoice("start")} style={{ background: activeServiceInvoice ? "#94a3b8" : "#2563eb", cursor: activeServiceInvoice ? "not-allowed" : "pointer" }}>Start</button>
+            <button type="button" className="pos-btn-create" disabled={submitting} title="Save as an open order so you can add items and settle payment later from POS Dashboard" onClick={() => !submitting && submitInvoice("start")} style={{ background: "#2563eb", cursor: "pointer" }}>Hold Order</button>
             <button type="button" className="pos-btn-complete" disabled={submitting} onClick={() => !submitting && submitInvoice("complete")}>Complete & Bill</button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 export const formatApiError = (error, fallback = "Something went wrong.") => {
   if (!error) return fallback;
+  if (error?.__duplicateMutation) return "";
   if (error?.name === "SyntaxError") {
     return error.message || fallback;
   }

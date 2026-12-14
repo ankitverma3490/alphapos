@@ -3961,3 +3961,33 @@ pre {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+
+/* Global Save/Submit Button Loading State (prevents double-submit across entire platform) */
+@keyframes globalBtnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button.btn-saving-active {
+  opacity: 0.72 !important;
+  cursor: wait !important;
+  pointer-events: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button.btn-saving-active::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: globalBtnSpin 0.65s linear infinite;
+}

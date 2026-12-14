@@ -312,9 +312,46 @@ export const registerBillingRoutes = (ownerRouter) => {
     });
   });
 
+  const applyWalkInDefaults = async (req) => {
+    let resolvedCustomerId = String(req.body.customerId || "").trim();
+    if (!resolvedCustomerId) {
+      let walkIn = await prisma.customer.findFirst({
+        where: { salonId: req.salonId, name: "Walk-in Guest" },
+        select: { id: true }
+      });
+      if (!walkIn) {
+        walkIn = await prisma.customer.create({
+          data: {
+            salonId: req.salonId,
+            branchId: req.body.branchId || null,
+            name: "Walk-in Guest",
+            phone: "+6850000000",
+            source: "WALK_IN",
+            notes: "Default walk-in cafe customer for quick POS billing"
+          },
+          select: { id: true }
+        });
+      }
+      resolvedCustomerId = walkIn.id;
+    }
+
+    const defaultStaffId = req.user?.membershipId || undefined;
+    return {
+      ...req.body,
+      customerId: resolvedCustomerId,
+      items: Array.isArray(req.body.items)
+        ? req.body.items.map((item) => ({
+            ...item,
+            staffUserId: item.staffUserId || defaultStaffId
+          }))
+        : req.body.items
+    };
+  };
+
   ownerRouter.post("/pos/invoices", requireFeatureEnabled("pos"), requireSalonPermission("pos", "create"), validate(schemas.invoice), async (req, res) => {
     try {
-      const invoice = await createPosInvoice({ salonId: req.salonId, actorUser: req.user, body: req.body });
+      const bodyWithDefaults = await applyWalkInDefaults(req);
+      const invoice = await createPosInvoice({ salonId: req.salonId, actorUser: req.user, body: bodyWithDefaults });
       sendInvoiceAutomationEmails(req.salonId, invoice).catch(err => {
         console.error("Failed to send POS invoice automation emails:", err);
       });
@@ -340,40 +377,7 @@ export const registerBillingRoutes = (ownerRouter) => {
 
   ownerRouter.post("/invoices", requireFeatureEnabled("pos"), requireSalonPermission("pos", "create"), validate(schemas.invoice), async (req, res) => {
     try {
-      let resolvedCustomerId = String(req.body.customerId || "").trim();
-      if (!resolvedCustomerId) {
-        let walkIn = await prisma.customer.findFirst({
-          where: { salonId: req.salonId, name: "Walk-in Guest" },
-          select: { id: true }
-        });
-        if (!walkIn) {
-          walkIn = await prisma.customer.create({
-            data: {
-              salonId: req.salonId,
-              branchId: req.body.branchId || null,
-              name: "Walk-in Guest",
-              phone: "+6850000000",
-              source: "WALK_IN",
-              notes: "Default walk-in cafe customer for quick POS billing"
-            },
-            select: { id: true }
-          });
-        }
-        resolvedCustomerId = walkIn.id;
-      }
-
-      const defaultStaffId = req.user?.membershipId || undefined;
-      const bodyWithDefaults = {
-        ...req.body,
-        customerId: resolvedCustomerId,
-        items: Array.isArray(req.body.items)
-          ? req.body.items.map((item) => ({
-              ...item,
-              staffUserId: item.staffUserId || defaultStaffId
-            }))
-          : req.body.items
-      };
-
+      const bodyWithDefaults = await applyWalkInDefaults(req);
       const invoice = await createPosInvoice({ salonId: req.salonId, actorUser: req.user, body: bodyWithDefaults });
       sendInvoiceAutomationEmails(req.salonId, invoice).catch(err => {
         console.error("Failed to send invoice automation emails:", err);

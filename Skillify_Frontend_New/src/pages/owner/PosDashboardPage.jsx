@@ -941,7 +941,7 @@ export default function PosDashboardPage() {
         </div>
 
         <div className="pos-dash-header-right">
-          <button className={`pos-dash-filter-pill ${statusFilter === "STARTED" ? "active" : ""}`} onClick={() => setStatusFilter("STARTED")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap", background: statusFilter === "STARTED" ? "#dbeafe" : undefined, borderColor: statusFilter === "STARTED" ? "#93c5fd" : undefined, color: statusFilter === "STARTED" ? "#1d4ed8" : undefined }}>In Progress <span>{summary?.startedInvoices || 0}</span></button>
+          <button className={`pos-dash-filter-pill ${statusFilter === "STARTED" ? "active" : ""}`} onClick={() => setStatusFilter("STARTED")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap", background: statusFilter === "STARTED" ? "#dbeafe" : undefined, borderColor: statusFilter === "STARTED" ? "#93c5fd" : undefined, color: statusFilter === "STARTED" ? "#1d4ed8" : undefined }}>On Hold <span>{summary?.startedInvoices || 0}</span></button>
           <button className={`pos-dash-filter-pill ${statusFilter === "SCHEDULED" ? "active" : ""}`} onClick={() => setStatusFilter("SCHEDULED")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap", background: statusFilter === "SCHEDULED" ? "#faf5ff" : undefined, borderColor: statusFilter === "SCHEDULED" ? "#d8b4fe" : undefined, color: statusFilter === "SCHEDULED" ? "#7c3aed" : undefined }}>Scheduled <span>{summary?.scheduledAppointments || 0}</span></button>
           <button className={`pos-dash-filter-pill ${statusFilter === "UNPAID" ? "active" : ""}`} onClick={() => setStatusFilter("UNPAID")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap" }}>Unpaid <span>{summary?.unpaidInvoices || 0}</span></button>
           <button className={`pos-dash-filter-pill ${statusFilter === "PARTIAL" ? "active" : ""}`} onClick={() => setStatusFilter("PARTIAL")} style={{ fontSize: "0.8rem", padding: "4px 10px", whiteSpace: "nowrap" }}>Partial <span>{summary?.partialInvoices || 0}</span></button>
@@ -1012,7 +1012,7 @@ export default function PosDashboardPage() {
                     <div className="pos-dash-card-meta" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                       <span>{dateStr}, {timeStr}</span>
                       {isAppointment && schedTime && <span style={{ fontSize: 11, color: "#64748b" }}>Scheduled: {schedTime}{schedEndTime ? ` - ${schedEndTime}` : ""}</span>}
-                      {startedStr && (apptStatus === "IN_PROGRESS" || apptStatus === "COMPLETED" || !isAppointment) && <span style={{ fontSize: 11, color: "#64748b" }}>Started: {startedStr}</span>}
+                      {startedStr && (apptStatus === "IN_PROGRESS" || apptStatus === "COMPLETED" || !isAppointment) && <span style={{ fontSize: 11, color: "#64748b" }}>Opened: {startedStr}</span>}
                       {completedStr && (apptStatus === "COMPLETED" || !isAppointment) && <span style={{ fontSize: 11, color: "#64748b" }}>Completed: {completedStr}</span>}
                       {!isAppointment && <span style={{ fontWeight: 700 }}>Total: {formatMoney(row.total)}</span>}
                       {isAppointment && row.staffName && <span style={{ fontSize: 11, color: "#64748b" }}>Staff: {row.staffName}</span>}
@@ -1024,7 +1024,7 @@ export default function PosDashboardPage() {
                         </span>
                       ) : (
                         <span className={`pos-dash-card-status pos-dash-card-status-${(row.status || "default").toLowerCase()}`}>
-                          {row.status === "PAID" ? "Paid" : row.status === "STARTED" ? "In Progress" : row.status === "PARTIAL" ? "Partial" : row.status === "UNPAID" ? "Unpaid" : row.status === "CANCELLED" ? "Cancelled" : row.status || "N/A"}
+                          {row.status === "PAID" ? "Paid" : row.status === "STARTED" ? "On Hold" : row.status === "PARTIAL" ? "Partial" : row.status === "UNPAID" ? "Unpaid" : row.status === "CANCELLED" ? "Cancelled" : row.status || "N/A"}
                         </span>
                       )}
                     </div>
